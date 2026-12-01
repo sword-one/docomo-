@@ -55,19 +55,19 @@
 },
 "docomomini_5g_plan_4": {
 "tab": "docomomini_5g_plan",
-"tab_name": "ドコモ mini",
-"name": "4GB",
-"gb": 4,
-"m0": 2750,
+"tab_name": "ドコモ mini2",
+"name": "～6GBまで",
+"gb": 6,
+"m0": 3278,
 "m2": 0,
 "m3": 0
 },
 "docomomini_5g_plan_10": {
 "tab": "docomomini_5g_plan",
-"tab_name": "ドコモ mini",
-"name": "10GB",
-"gb": 10,
-"m0": 3850,
+"tab_name": "ドコモ mini2",
+"name": "～12GBまで",
+"gb": 12,
+"m0": 4598,
 "m2": 0,
 "m3": 0
 },
@@ -128,27 +128,36 @@
 "ahamo_5g_plan_change": {
 "tab": "ahamo",
 "tab_name": "ahamo",
-"name": "30GB",
-"gb": 30,
-"m0": 2970,
+"name": "～40GBまで",
+"gb": 40,
+"m0": 3135,
+"m2": 0,
+"m3": 0
+},
+"ahamo_5g_60_plan_change": {
+"tab": "ahamo",
+"tab_name": "ahamo",
+"name": "～60GBまで",
+"gb": 60,
+"m0": 4125,
 "m2": 0,
 "m3": 0
 },
 "ahamo_5g_100_plan_change": {
 "tab": "ahamo",
 "tab_name": "ahamo",
-"name": "110GB",
-"gb": 30,
-"m0": 4950,
+"name": "～120GBまで",
+"gb": 120,
+"m0": 5115,
 "m2": 0,
 "m3": 0
 },
 "ahamo_5g_poikatsu_plan_change": {
 "tab": "ahamo",
 "tab_name": "ahamo",
-"name": "110GB",
-"gb": 30,
-"m0": 7150,
+"name": "～120GBまで+ポイ活オプション",
+"gb": 120,
+"m0": 7315,
 "m2": 0,
 "m3": 0
 },
@@ -157,7 +166,7 @@
 "tab_name": "5Gデータプラス",
 "name": "5Gデータプラス",
 "gb": 0,
-"m0": 1100,
+"m0": 1210,
 "m2": 0,
 "m3": 0
 },
@@ -217,19 +226,19 @@
 },
 "docomomini_plan_4": {
 "tab": "docomomini_plan",
-"tab_name": "ドコモ mini",
-"name": "4GB",
-"gb": 4,
-"m0": 2750,
+"tab_name": "ドコモ mini2",
+"name": "～6GBまで",
+"gb": 6,
+"m0": 3278,
 "m2": 0,
 "m3": 0
 },
 "docomomini_plan_10": {
 "tab": "docomomini_plan",
-"tab_name": "ドコモ mini",
-"name": "10GB",
-"gb": 10,
-"m0": 3850,
+"tab_name": "ドコモ mini2",
+"name": "～12GBまで",
+"gb": 12,
+"m0": 4598,
 "m2": 0,
 "m3": 0
 },
@@ -256,7 +265,7 @@
 "tab_name": "U15はじめてスマホプラン",
 "name": "5GB",
 "gb": 5,
-"m0": 1815,
+"m0": 2090,
 "m2": 0,
 "m3": 0
 },
@@ -274,7 +283,7 @@
 "tab_name": "キッズケータイプラン",
 "name": "キッズケータイプラン",
 "gb": 0,
-"m0": 550,
+"m0": 660,
 "m2": 0,
 "m3": 0
 },
@@ -283,7 +292,7 @@
 "tab_name": "データプラス",
 "name": "データプラス",
 "gb": 0,
-"m0": 1100,
+"m0": 1210,
 "m2": 0,
 "m3": 0
 },
@@ -292,34 +301,43 @@
 "tab_name": "ケータイプラン",
 "name": "ケータイプラン",
 "gb": 100,
-"m0": 1507,
+"m0": 1617,
 "m2": 0,
 "m3": 0
 },
 "ahamo": {
 "tab": "ahamo",
 "tab_name": "ahamo",
-"name": "30GB",
-"gb": 30,
-"m0": 2970,
+"name": "～40GBまで",
+"gb": 40,
+"m0": 3135,
+"m2": 0,
+"m3": 0
+},
+"ahamo_60": {
+"tab": "ahamo",
+"tab_name": "ahamo",
+"name": "～60GBまで",
+"gb": 60,
+"m0": 4125,
 "m2": 0,
 "m3": 0
 },
 "ahamo_100": {
 "tab": "ahamo",
 "tab_name": "ahamo",
-"name": "110GB",
-"gb": 30,
-"m0": 4950,
+"name": "～120GBまで",
+"gb": 120,
+"m0": 5115,
 "m2": 0,
 "m3": 0
 },
 "ahamo_poikatsu_plan": {
 "tab": "ahamo",
 "tab_name": "ahamo",
-"name": "110GB",
-"gb": 30,
-"m0": 7150,
+"name": "～120GBまで+ポイ活オプション",
+"gb": 120,
+"m0": 7315,
 "m2": 0,
 "m3": 0
 }

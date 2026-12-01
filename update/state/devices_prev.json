@@ -3059,39 +3059,39 @@
 "key": "sc51g",
 "prices": {
 "shinki": {
-"ikkatsu": 152790,
-"hontai": 152790,
+"ikkatsu": 164120,
+"hontai": 164120,
 "kaedoki": {
 "program": "いつでもカエドキプログラム",
-"monthly": 1914,
+"monthly": 2406,
 "months": 23,
 "zanka": 108768,
-"return23": 44022,
+"return23": 55352,
 "return12": null
 }
 },
 "mnp": {
-"ikkatsu": 118558,
-"hontai": 152790,
+"ikkatsu": 129888,
+"hontai": 164120,
 "discount": 34232,
 "kaedoki": {
 "program": "いつでもカエドキプログラム",
-"monthly": 425,
+"monthly": 918,
 "months": 23,
 "zanka": 108768,
-"return23": 9790,
+"return23": 21120,
 "return12": null
 }
 },
 "kihen": {
-"ikkatsu": 152790,
-"hontai": 152790,
+"ikkatsu": 164120,
+"hontai": 164120,
 "kaedoki": {
 "program": "いつでもカエドキプログラム",
-"monthly": 3314,
+"monthly": 3806,
 "months": 23,
 "zanka": 76560,
-"return23": 76230,
+"return23": 87560,
 "return12": null
 }
 }
@@ -4063,28 +4063,26 @@
 }
 },
 "mnp": {
-"ikkatsu": 89793,
+"ikkatsu": 113300,
 "hontai": 113300,
-"discount": 23507,
 "kaedoki": {
 "program": "いつでもカエドキプログラム",
-"monthly": 1,
+"monthly": 1023,
 "months": 23,
 "zanka": 89760,
-"return23": 33,
+"return23": 23540,
 "return12": null
 }
 },
 "kihen": {
-"ikkatsu": 100100,
+"ikkatsu": 113300,
 "hontai": 113300,
-"discount": 13200,
 "kaedoki": {
 "program": "いつでもカエドキプログラム",
-"monthly": 449,
+"monthly": 1023,
 "months": 23,
 "zanka": 89760,
-"return23": 10340,
+"return23": 23540,
 "return12": null
 }
 }
