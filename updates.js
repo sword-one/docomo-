@@ -1,6 +1,6 @@
 // 毎朝の自動チェック結果（daily_update.py が書き出し）
 const UPDATES = {
- "checked_at": "2026-12-03 00:56",
+ "checked_at": "2026-12-04 05:25",
  "ok": true,
  "message": "",
  "news": [
