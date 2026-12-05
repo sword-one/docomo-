@@ -9,11 +9,12 @@ docs.js（DOCS_STATUS）に書き出す。変わっていたら見積ツール�
 
 基準を取り直す（内容を確認し直した後）:  python update/docs.py --baseline
 """
-import datetime, hashlib, html, json, os, re, sys, urllib.request
+import datetime, difflib, hashlib, html, io, json, os, re, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 BASELINE = os.path.join(HERE, "docs_baseline.json")
+TEXTDIR = os.path.join(HERE, "docs_text")   # 基準を取った時の本文（どこが変わったかを比べるため）
 PAGES = [
     ("id", "本人確認書類", "https://www.docomo.ne.jp/support/identification/"),
     ("mnp", "のりかえ（MNP）", "https://www.docomo.ne.jp/support/mnp_subscribe/"),
@@ -88,7 +89,14 @@ def run(now=None):
             texts[key] = fetch_text(url)
             h = digest(texts[key])
             same = base.get(key, {}).get("hash") == h
-            if not same and key in base: changed.append(name)
+            if not same and key in base:
+                changed.append(name)
+                try:   # 変わった行を update/docs_text/<key>.diff.txt に書き出す（確認する人・クロ用。画面には出さない）
+                    old = io.open(os.path.join(TEXTDIR, key + ".txt"), encoding="utf-8").read().split("\n")
+                    d = [x for x in difflib.unified_diff(old, texts[key].split("\n"), "確認した時", "今", lineterm="", n=0)]
+                    io.open(os.path.join(TEXTDIR, key + ".diff.txt"), "w", encoding="utf-8", newline="\n").write("\n".join(d[:400]) + "\n")
+                except Exception as e:   # noqa
+                    print("[docs] 差分を書き出せません", e)
             pages.append({"key": key, "name": name, "url": url, "ok": True, "same": same})
         except Exception as e:   # noqa  取得できなかった日は「変更」とはしない
             failed.append(name); pages.append({"key": key, "name": name, "url": url, "ok": False, "same": None})
@@ -105,6 +113,9 @@ def make_baseline():
     base = {"_verified": now.strftime("%Y-%m-%d")}
     for key, name, url in PAGES:
         t = fetch_text(url); base[key] = {"name": name, "url": url, "hash": digest(t), "len": len(t)}
+        os.makedirs(TEXTDIR, exist_ok=True)
+        io.open(os.path.join(TEXTDIR, key + ".txt"), "w", encoding="utf-8", newline="\n").write(t)
+        if os.path.exists(os.path.join(TEXTDIR, key + ".diff.txt")): os.remove(os.path.join(TEXTDIR, key + ".diff.txt"))
     json.dump(base, open(BASELINE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("baseline", base)
 

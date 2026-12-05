@@ -1,21 +1,21 @@
 {
- "_verified": "2026-11-22",
+ "_verified": "2026-12-05",
  "id": {
   "name": "本人確認書類",
   "url": "https://www.docomo.ne.jp/support/identification/",
-  "hash": "d09468bf876db15e",
-  "len": 13411
+  "hash": "5b98b18e724d92eb",
+  "len": 13379
  },
  "mnp": {
   "name": "のりかえ（MNP）",
   "url": "https://www.docomo.ne.jp/support/mnp_subscribe/",
-  "hash": "16002d1b8357ecf9",
+  "hash": "e5b000b3012c2333",
   "len": 4419
  },
  "kihen": {
   "name": "機種変更（店頭）",
   "url": "https://www.docomo.ne.jp/support/switch_shop/",
-  "hash": "e14820e67fc61f05",
+  "hash": "7042ebd7f8ae3278",
   "len": 4399
  },
  "bunkatsu": {

@@ -1,7 +1,7 @@
 // ドコモ料金データ（2026年12月1日以降の新規受付向け・税込・月額）
 // 出典：ドコモ公式 https://www.docomo.ne.jp/charge/ 各プランページ、2026/9/25報道発表、/charge/plan_renewal2026/js/price.json
 // 料金が変わったらこのファイルだけ直せば見積書に反映されます。
-const DATA_AS_OF = "2026年12月1日改定後の料金（2026年11月確認）";
+const DATA_AS_OF = "2026年12月1日改定後の料金（2026年12月5日確認）";
 
 // count: みんなドコモ割の回線数に数える（音声プラン。キッズケータイ・データプランは数えない）
 // family: みんなドコモ割 {2回線, 3回線以上} / dcard: dカードお支払割 {gold, general} / hikari: 光・home5Gセット割 / denki: でんきセット割 / choki: 長期利用割の対象
@@ -78,13 +78,10 @@ const SENIOR60_KAKEHO = 990;
 // ハーティ割引（障がい者割引）。plans: 基本料からの割引額。みんなドコモ割・dカードお支払割・オプションパック割引とは併用できない。
 // 出典：https://www.docomo.ne.jp/charge/discount/hearty/about/ ・提供条件書 hearty.pdf・charge_plan2.pdf（ahamo は対象外と明記）
 const HEARTY = {
-  plans: { max: 1980, poimax: 1980, poi20: 1980, u15: 770, keitai2: 407,
+  plans: { max: 1980, poimax: 1980, poi20: 1980, u15: 770, keitai2: 407, dataplus: 220,   // 2026/12/5 公式で改定後の額を確認（ケータイプラン 1,617→1,210円／5Gデータプラス 1,210→990円）
     eximo: 1507, eximo_poikatsu: 1507, giga5g: 1507, gigapremier5g: 1507, gigalite5g: 1507, hajimete: 572, u15hajimete: 572 },   // 旧プラン（はじめてスマホ系は基本374＋ISP198。ISP割とは併用不可）
-  check: {   // 対象かもしれないが金額が確定できないもの（計算に入れず「要確認」と表示）
-    mini2: "mini2がハーティ割引の対象かは公式に記載なし。店頭で確認",
-    dataplus: "5Gデータプラスは対象だが、公式資料で割引額が食い違う（22円／220円）ため店頭で確認",
-  },
-  planNote: { keitai2: "ケータイプラン2の407円は12/1改定前の額（改定後の額は未発表）" },
+  check: {},      // 対象かもしれないが金額が確定できないもの（計算に入れず「要確認」と表示）。mini2・mini・irumo は公式に「対象外」と明記（2026/12/5）
+  planNote: {},
   service: { rusuden: 132, catch: 88, melody: 44, imadoko: 132, dvaluepack: 616 },   // サービス料金60%引きの後の額
   noOptions: ["optpack"],          // オプションパック割引は併用不可
   initFree: ["support"],           // 初期設定サポート無料
@@ -103,12 +100,16 @@ const KOSODATE = {
 
 // dカード（2026/11/15 dカード公式で確認）。rate＝ドコモ利用料金1,000円（税抜）ごとのポイント還元率
 // 対象は割引後の基本料・通話料など。端末代金・事務手数料などは対象外。ドコモ mini2・ahamo の料金は対象外。
-// ※公式に「2026年12月以降、還元率・年会費などを見直し中」の記載あり → 変わったらここを直す
+// 2026/12/5 公式の改定のお知らせ（dcard.docomo.ne.jp/std/info/correction20260901.html）を反映：
+//  ・PLATINUM：ケータイ料金の20%が一律なのは「入会月から2か月後まで」に短縮（2026年12月ご利用分から。3か月後以降はお買い物額で10〜20%）
+//  ・ポイ活プラン：料金のポイントは「ポイ活の還元ポイント分を引いた額」が対象に（2026年12月ご利用分から）→ POIKATSU_CUT
+//  ・dカード（一般）：年会費は2027年1月から「前年度に1度も利用がないと1,650円」。お買い物の還元は2027年1月から200円ごとに1pt（ドコモ料金の還元率の変更は記載なし）
+//  ・GOLD／GOLD U：年会費・料金の還元率の変更は記載なし
 const DCARD = {
   general: { name: "dカード", short: "dカード", rate: 0.01, fee: 0, off: 1 },
   goldu: { name: "dカード GOLD U", short: "GOLD U", rate: 0.05, fee: 3300, off: 0, feeNote: "22歳以下・年30万円以上の利用などで実質無料" },
   gold: { name: "dカード GOLD", short: "GOLD", rate: 0.10, fee: 11000, off: 0 },
-  platinum: { name: "dカード PLATINUM", short: "PLATINUM", rate: 0.20, fee: 29700, off: 0, rateNote: "20%は入会初年度。2年目以降はカードのご利用額で10〜20%（月20万円以上20%／10万円以上15%／10万円未満10%）" },
+  platinum: { name: "dカード PLATINUM", short: "PLATINUM", rate: 0.20, fee: 29700, off: 0, rateNote: "20%は入会月から2か月後まで。3か月後以降はカードのご利用額で10〜20%（月20万円以上20%／10万円以上15%／10万円未満10%）" },
 };
 // ご提案シート（別紙）に載せる dカード GOLD の特典。出典：dcard.docomo.ne.jp/st/dcard_gold/（2026/11/16確認）
 const DCARD_GOLD_PERKS = [
@@ -139,6 +140,9 @@ const DENKI_INFO = {   // 中部エリア・2026年11月検針分から（denki.
   examples: [6000, 10000, 14000],           // 例に使う「基本料金＋電力量料金（税抜）」の月額
 };
 const DCARD_NO_POINT = ["mini2", "ahamo", "mini", "irumo"];   // 料金へのポイント還元が対象外のプラン
+// ポイ活プランは、料金のポイントを計算する前に「ポイ活の還元ポイント分」を税抜の料金から引く（2026年12月ご利用分から）。
+// 見積では、ポイ活の還元を上限まで貯めた場合（＝「実質」の表示と同じ前提）で計算する
+const POIKATSU_CUT = { poimax: 5000, poi20: 2500, eximo_poikatsu: 5000 };
 // ポイ活プランの還元（d払い・dカードでのお買い物に対して。期間・用途限定ポイント）。rates＝お買い物額に対する還元率％
 const POIKATSU = {
   poimax: { cap: 5000, rates: { none: 3, general: 3, goldu: 5, gold: 5, platinum: 10 } },
@@ -217,7 +221,7 @@ const OPTIONS = [
   { id: "jump", group: "ドコモのサービス", name: "デジタル版 週刊少年ジャンプ", price: 980, plans: P_PHONE, need: "金額はahamoの公式ページの記載" },
   { id: "djob", group: "ドコモのサービス", name: "dジョブ スマホワーク", price: 330, plans: P_PHONE, need: "初回31日間無料。金額はahamoの公式ページの記載" },
   // ---- ahamo ----
-  { id: "ahamopoi", group: "ahamo", name: "ahamo ポイ活オプション", price: 2200, plans: ["ahamo"], need: "12/1から大盛りオプションへの加入は不要。最大4,000pt還元" },
+  { id: "ahamopoi", group: "ahamo", name: "ahamo ポイ活オプション", price: 2200, plans: ["ahamo"], need: "大盛りオプションへの加入は不要。最大4,000pt還元" },
   // ---- みんスマ商材 ----
   { id: "connect", group: "みんスマ", name: "コネクトα", plans: P_SMART, choices: [{ l: "Plus", p: 550 }, { l: "PLATINUM", p: 870 }, { l: "PLATINUM", p: 1280 }] },
   { id: "rakuraku", group: "みんスマ", name: "らくらくバックアップ", plans: P_SMART, choices: [{ l: "", p: 550 }, { l: "Premium", p: 880 }] },
@@ -288,10 +292,10 @@ const AHAMO_SUPPORT = {
   tetsuzuki: { id: "ahamosup", name: "ahamo WEBお手続きサポート", price: 3300, when: "choose", def: "today" },   // プラン変更・機種変更など
 };
 
-// お手続きに必要なもの（見積書の下に載せる）。ドコモ公式サイトで確認した内容（2026/11/22）。
+// お手続きに必要なもの（見積書の下に載せる）。ドコモ公式サイトで確認した内容（2026/11/22。2026/12/5 に公式3ページの更新を受けて再確認・内容の変更なし）。
 // 出典：/support/identification/（ご来店時の本人確認書類）・/support/mnp_subscribe/・/support/switch_shop/・/support/payment_installment/
 // 毎朝 update/docs.py がこの4ページを見に行き、変わっていたら画面と見積書に注意を出す。本人確認書類の一覧などは、読み取れた日は公式の表記を使う
-const DOCS_AS_OF = "2026年11月22日 ドコモ公式サイトで確認";
+const DOCS_AS_OF = "2026年12月5日 ドコモ公式サイトで確認";
 const DOCS = {   // pick＝選び方（どれか1つ／両方）。items＝持ち物（1つずつ枠で出す）。notes＝注意（1文ずつ箇条書きで出す）
   id: { t: "本人確認書類", sub: "原本をお持ちください", pick: "どれか1つ", items: ["マイナンバーカード（個人番号カード）", "運転免許証", "身体障がい者手帳", "精神障がい者保健福祉手帳（障がい者手帳）", "療育手帳"],
         notes: ["現住所の記載があり、有効期限内のものに限ります", "コピーは使えません", "マイナンバーカードの方は、署名用電子証明書パスワード（{mynaPw}）をご用意ください", "運転免許証の方は、暗証番号（4桁2組）をご用意ください"] },

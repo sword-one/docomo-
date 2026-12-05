@@ -412,7 +412,8 @@ function calc(l) {
   const billBase = r.planNet + cardOff(l.dcard);   // dカード割引を引く前の基本料
   r.cards = !dcardOf(p, l) ? [] : ["general", "goldu", "gold", "platinum"].map(c => {
     const off = cardOff(c), bill = Math.max(0, billBase - off) + r.voice;                     // 割引後の基本料＋通話（税込）
-    const pts = DCARD_NO_POINT.includes(p.id) ? 0 : Math.floor(Math.round(bill / 1.1) / 1000) * 1000 * DCARD[c].rate;
+    const cut = (typeof POIKATSU_CUT !== "undefined" && POIKATSU_CUT[p.id]) || 0;   // ポイ活プランは、ポイ活の還元ポイント分を引いた額が対象（2026年12月ご利用分から）
+    const pts = DCARD_NO_POINT.includes(p.id) ? 0 : Math.floor(Math.max(0, Math.round(bill / 1.1) - cut) / 1000) * 1000 * DCARD[c].rate;
     return { id: c, name: DCARD[c].name, off, pts: Math.round(pts), total: off + Math.round(pts), fee: DCARD[c].fee, sel: l.dcard === c };
   }).sort((a, b) => ["general", "goldu", "gold", "platinum"].indexOf(a.id) - ["general", "goldu", "gold", "platinum"].indexOf(b.id));
   // ポイ活プラン：還元の上限まで貯めた場合の実質
@@ -801,7 +802,7 @@ function discRows(l, p, r) {
   else if (p.dcard) {
     const cs = r.cards.filter(c => c.pts > 0 && (c.sel || c.id === "gold" || c.id === "platinum")).map(c => `<div class="cardb ${c.sel ? "on" : ""}"><b>${c.name}</b>${c.sel ? "（選択中）" : "にすると"}　たまるポイント <b>毎月 ${c.pts.toLocaleString()}pt／年間 ${(c.pts * 12).toLocaleString()}pt</b>${DCARD[c.id].rateNote ? `<small>${DCARD[c.id].rateNote}</small>` : ""}</div>`).join("");
     out.push(row("dカード", seg("dcard", l.dcard, [["none", "なし"], ["general", "dカード"], ["goldu", "GOLD U"], ["gold", "GOLD"], ["platinum", "PLATINUM"]]), hearty ? `<span class="dv off">—</span>` : amt(/dカード/),
-      (hearty ? "ハーティ割引中はdカードお支払割は使えません（ポイント還元は対象）。" : `お支払割：dカード ▲${yen(p.dcard[1])}／GOLD U・GOLD・PLATINUM ▲${yen(p.dcard[0])}。`) + (DCARD_NO_POINT.includes(p.id) ? `${p.name}の料金はポイント還元の対象外。` : "ポイントは割引後の基本料・通話料（税抜1,000円ごと）が対象。端末代・事務手数料は対象外。") + cs));
+      (hearty ? "ハーティ割引中はdカードお支払割は使えません（ポイント還元は対象）。" : `お支払割：dカード ▲${yen(p.dcard[1])}／GOLD U・GOLD・PLATINUM ▲${yen(p.dcard[0])}。`) + (DCARD_NO_POINT.includes(p.id) ? `${p.name}の料金はポイント還元の対象外。` : "ポイントは割引後の基本料・通話料（税抜1,000円ごと）が対象。端末代・事務手数料は対象外。" + ((typeof POIKATSU_CUT !== "undefined" && POIKATSU_CUT[p.id]) ? `ポイ活プランは、ポイ活の還元ポイント分を引いた額が対象のため、上限（${POIKATSU_CUT[p.id].toLocaleString()}pt）まで貯めた場合で計算しています。` : "")) + cs));
     if (r.poikatsu) out.push(row("ポイ活の還元", `<span class="note">d払い・dカードのお買い物の ${r.poikatsu.rate}%（上限 ${r.poikatsu.cap.toLocaleString()}pt／月）。上限まで貯めるには月 約${yen(r.poikatsu.need)}のお買い物</span>`, `<b class="dv">実質 ${yen(r.poikatsu.jisshitsu)}</b><small>上限まで貯めた場合／年間 最大${(r.poikatsu.cap * 12).toLocaleString()}pt</small>`, ""));
   }
   // 5. 光・でんき
@@ -945,7 +946,7 @@ function doPrint(mode) {
     const pc = r.cards.filter(c => c.pts > 0);
     const cardSec = pc.length ? `<div class="sec cardsec"><h3>dカードでたまるポイント <small>目安</small></h3>
       ${pc.map(c => `<div class="rw"><span>${c.name}${c.sel ? "<em>ご利用予定</em>" : ""}</span><b>毎月 ${c.pts.toLocaleString()}pt／年間 ${(c.pts * 12).toLocaleString()}pt</b></div>`).join("")}
-      <div class="pn" style="margin-top:1mm">※ドコモの料金をカードでお支払いの場合。割引後の基本料・通話料（税抜1,000円ごと）が対象です。${pc.some(c => c.id === "platinum") ? "PLATINUMは入会初年度（20%）の場合で、2年目以降はカードのご利用額により10〜20%です。" : ""}</div></div>` : "";
+      <div class="pn" style="margin-top:1mm">※ドコモの料金をカードでお支払いの場合。割引後の基本料・通話料（税抜1,000円ごと）が対象です。${pc.some(c => c.id === "platinum") ? "PLATINUMは20%（入会月から2か月後まで）の場合で、3か月後以降はカードのご利用額により10〜20%です。" : ""}</div></div>` : "";
     const poiBox = r.poikatsu ? `<div class="pn" style="margin-top:-2mm;margin-bottom:2mm">※実質は、ポイ活の還元を上限（月${r.poikatsu.cap.toLocaleString()}pt）まで貯めて、基本料金に充てた場合の金額です。d払い・dカードのお買い物の${r.poikatsu.rate}%が還元され、月 約${yen(r.poikatsu.need)}のお買い物で上限になります（期間・用途限定ポイント）。</div>` : "";
     const sec3 = `<div class="sec"><h3>② 端末</h3>
       ${dv ? (() => { const ik = dv.pay === "ikkatsu", pt = Number(l.device.point || 0);
@@ -1040,10 +1041,10 @@ function doPrint(mode) {
 
       <div class="teq">
         <div><span>毎月の料金が安くなる</span><b>${yen(v.off)}</b><small>dカードお支払割</small></div>${v.pts ? `<i>＋</i>
-        <div><span>毎月 dポイントがたまる</span><b>${v.pts.toLocaleString("ja-JP")}pt</b><small>ドコモの料金の${Math.round(card.rate * 100)}%${best === "platinum" ? "（入会初年度）" : ""}</small></div>` : ""}<i>＝</i>
+        <div><span>毎月 dポイントがたまる</span><b>${v.pts.toLocaleString("ja-JP")}pt</b><small>ドコモの料金の${Math.round(card.rate * 100)}%${best === "platinum" ? "（入会月から2か月後まで）" : ""}</small></div>` : ""}<i>＝</i>
         <div class="tot"><span>毎月</span><b>約 ${yen(month)}分</b><small>1年で 約 ${yen(year)}分</small></div>
       </div>
-      ${best === "platinum" && v.pts ? `<div class="pn" style="margin-top:-1mm;font-size:9.5pt"><b>※ポイント20%は入会初年度です。</b>2年目以降はカードのご利用額により10〜20%（月20万円以上20%／10万円以上15%／10万円未満10%）。10%の場合は 1年で 約 ${yen((v.off + gPts) * 12)}分です。</div>` : ""}
+      ${best === "platinum" && v.pts ? `<div class="pn" style="margin-top:-1mm;font-size:9.5pt"><b>※ポイント20%は、入会月から2か月後までです。</b>3か月後以降はカードのご利用額により10〜20%（月20万円以上20%／10万円以上15%／10万円未満10%）。10%の場合は 1年で 約 ${yen((v.off + gPts) * 12)}分です。</div>` : ""}
       ${curY ? `<div class="pn" style="margin-top:-1mm">※上は ${card.name} で受けられる合計です。今の${now === "gold" || (!man && curY && best === "platinum") ? "カード" : " dカード"}で受けている分（年間 約 ${yen(curY)}分）を引いた差が、年間 約 ${yen(G)}分です。</div>` : ""}
 
       <div class="tloss"><div class="tlh">今のお支払い方法のままだと…</div>
@@ -1057,7 +1058,7 @@ function doPrint(mode) {
 
       ${true ? `<div class="tperk"><div class="tbh">料金のおトクだけではありません</div>
         ${(best === "platinum" ? DCARD_PLATINUM_PERKS : DCARD_GOLD_PERKS).map(x => `<div class="tp"><span class="ck">✔</span><div><b>${x[0]}</b><br>${x[1]}</div></div>`).join("")}</div>
-        ${best === "gold" && pl.pts ? `<div class="tplus">さらに <b>dカード PLATINUM</b> なら、たまるポイントは 毎月 ${pl.pts.toLocaleString("ja-JP")}pt（入会初年度。2年目以降はカードのご利用額により変わります）。</div>` : ""}` : ""}
+        ${best === "gold" && pl.pts ? `<div class="tplus">さらに <b>dカード PLATINUM</b> なら、たまるポイントは 毎月 ${pl.pts.toLocaleString("ja-JP")}pt（入会月から2か月後まで。3か月後以降はカードのご利用額により変わります）。</div>` : ""}` : ""}
 
       <div class="tfam"><div class="tfh">ご家族も<br>家族カードを<br>作ると</div><div class="tfb">
         <div><b>1枚目は 年会費無料</b>${best === "gold" ? "（2枚目からは1枚 1,100円）" : ""}</div>
