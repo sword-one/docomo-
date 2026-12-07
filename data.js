@@ -312,6 +312,48 @@ const DOCS = {   // pick＝選び方（どれか1つ／両方）。items＝持�
   foot: "ご家族・代理の方が来店される場合、未成年の方、法人のお客さまは、別の書類が必要です。スタッフにおたずねください。",
 };
 
+// ===== dポイントシミュレーション（ご提案「dポイント」）=====
+// 2026/12/7 公式ページで確認した数字だけを入れる（正本：Addness「dポイントシミュレーションに入れる数字を、公式ページで1つずつ確かめる」）。
+// 出典：docomo.ne.jp/charge/docomo_poikatsu_max/・docomo_poikatsu_20/、ahamo.com/special/poikatsu/、dcard.docomo.ne.jp/std/info/correction20260901.html、
+//       dcard.docomo.ne.jp/st/dneobank_monex_benefits/、denki.docomo.ne.jp、ssw.web.docomo.ne.jp/bakuage/、monex.docomo.ne.jp
+// 率は％。plat＝PLATINUM の入会3か月目以降の率 [月のお買い物額の下限, 率]（入会月〜2か月後は一番上の率）。公式で確かめられなかったものは入れていない
+// （dポイントクラブのランク特典、home 5G、dカード積立の5万円超、dカード（一般）の引落特典2年目 など）
+const POINTSIM = {
+  asOf: "2026年12月7日",
+  shop: 1,   // dカード・d払い（dカード払い）のお買い物 100円（税込）ごとに1pt。※dカード（年会費無料）は2027年1月ご利用分から200円ごとに1pt
+  poi: {     // ポイ活特典（お買い物に上乗せ。期間・用途限定・93日）。高い率は「携帯番号の登録＋料金をそのカードで支払う設定」が条件。dカードなしは対象外
+    poimax: { name: "ドコモ ポイ活 MAX", cap: 5000, rate: { general: 3, goldu: 5, gold: 5, platinum: 10 } },
+    poi20: { name: "ドコモ ポイ活 20", cap: 2500, rate: { general: 1, goldu: 2, gold: 2, platinum: 5 } },
+    ahamopoi: { name: "ahamo ポイ活", cap: 4000, rate: { general: 3, goldu: 5, gold: 5, platinum: 10 }, fee: 2200, noBill: true },
+  },
+  bank: {    // ドコモの銀行 引落特典（2026/9/1〜）。街のお店でのスマホのタッチ決済・d払い（dカード払い）が対象
+    cap: 3000, y1: { general: 0.25, goldu: 1, gold: 1, platinum: 2 },
+    y2: { goldu: [[500000, 1], [200000, 0.5], [100000, 0.25], [0, 0]], gold: [[500000, 1], [200000, 0.5], [100000, 0.25], [0, 0]], platinum: [[500000, 2], [200000, 0.75], [100000, 0.25], [0, 0]] },
+  },
+  bill: { rate: { general: 1, goldu: 5, gold: 10 }, plat: [[200000, 20], [100000, 15], [0, 10]] },      // ケータイ料金（税抜1,000円ごと）
+  hikari: { rate: { general: 1, goldu: 5, gold: 10 }, plat: [[200000, 12], [100000, 11], [0, 10]] },    // ドコモ光（税抜1,000円ごと。2026年12月ご利用分から）
+  denki: {   // ドコモでんき（中部・ドコモ回線あり。基本料金＋電力量料金の税抜100円ごと）
+    green: { none: 4, general: 5, goldu: 10, gold: 10 }, plat: [[200000, 12], [100000, 11], [0, 10]],
+    basic: { card: 2, other: 1 }, gasPlus: 2, greenFee: 500,
+  },
+  gas: { withDenki: { card: 1, other: 0.5 }, alone: { card: 0.5, other: 0 } },   // ドコモ ガス（東邦ガスエリア）
+  tsumi: { max: 50000, rate: { general: 1.1, goldu: 1.1, gold: 1.1 }, plat: [[200000, 3.1], [100000, 2.1], [0, 1.1]] },   // dカード積立（月5万円までの分）
+  // 爆アゲ セレクション：公式の表の「還元ポイント数」をそのまま（a＝ドコモ MAX・ポイ活 MAX・ahamo／b＝ポイ活 20・eximo・ギガホ）。2026/12/7
+  subs: [
+    { id: "dplus", name: "ディズニープラス スタンダード", price: 1250, a: 228, b: 114 },
+    { id: "dplusp", name: "ディズニープラス プレミアム", price: 1670, a: 304, b: 152 },
+    { id: "nfp", name: "Netflix プレミアム", price: 2290, a: 417, b: 209 },
+    { id: "nfs", name: "Netflix スタンダード", price: 1590, a: 290, b: 145 },
+    { id: "nfa", name: "Netflix 広告つき", price: 890, a: 122, b: 81 },
+    { id: "lemino", name: "Lemino プレミアム", price: 1540, a: 280, b: 140 },
+    { id: "spotify", name: "Spotify Premium", price: 1080, a: 246, b: 148 },
+    { id: "youtube", name: "YouTube Premium", price: 1280, a: 117, b: 59 },
+    { id: "danime", name: "dアニメストア", price: 660, a: 60, b: 30 },
+    { id: "gone", name: "Google One（100GB）", price: 290, a: 53, b: 27 },
+    { id: "aone", name: "Apple One 個人", price: 1350, a: 123, b: 62 },
+  ],
+};
+
 // 頭金（店頭）のよく使う金額。ボタンで選べて、手入力もできる
 const ATAMA_CHOICES = [0, 19800, 22000];
 

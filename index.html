@@ -250,6 +250,18 @@ label.ck { min-height:44px; }
 #print .dcard .dinote { font-size:10.5pt; margin-top:1.5mm; font-weight:700; }
 #print .dcard ul { margin:2.5mm 0 0; padding-left:5.5mm; font-size:11pt; line-height:1.55; } #print .dcard li { margin-bottom:0.6mm; }
 #print .pn .asof { font-size:9pt; font-weight:800; color:#000; }
+/* ご提案：dポイント */
+#print .teian .ptb { width:100%; border-collapse:collapse; margin:5mm 0 3mm; font-size:11.5pt; }
+#print .teian .ptb th { font-size:11pt; font-weight:800; text-align:right; padding:1.5mm 2.5mm; border-bottom:0.7mm solid #000; vertical-align:bottom; width:27%; } #print .teian .ptb th:first-child { text-align:left; width:auto; }
+#print .teian .ptb th small, #print .teian .ptb td small { display:block; font-size:8.2pt; font-weight:500; line-height:1.35; }
+#print .teian .ptb td { padding:1.7mm 2.5mm; border-bottom:0.25mm solid #999; text-align:right; font-variant-numeric:tabular-nums; } #print .teian .ptb td:first-child { text-align:left; }
+#print .teian .ptb .rec { background:#ececec; font-weight:700; }
+#print .teian .ptb tr.tot td { font-weight:800; font-size:15pt; border-top:0.7mm solid #000; border-bottom:none; } #print .teian .ptb tr.yr td { font-size:10.5pt; border-bottom:0.7mm solid #000; }
+#print .teian .ptks { display:grid; grid-template-columns:1fr 1fr; gap:4mm; margin:3mm 0; }
+#print .teian .ptk { border:0.35mm solid #000; border-radius:2mm; padding:2.2mm 3.5mm; font-size:9.6pt; } #print .teian .ptk b { display:block; font-size:10pt; margin-bottom:0.8mm; }
+#print .teian .ptk .r { display:flex; justify-content:space-between; gap:3mm; } #print .teian .ptk .r span:last-child { white-space:nowrap; font-variant-numeric:tabular-nums; }
+#print .teian .ptnet { margin:3mm 0; font-size:13pt; } #print .teian .ptnet span { display:block; font-size:10pt; }
+#print .teian .ptn { margin:3mm 0; padding-left:5mm; font-size:9.2pt; line-height:1.5; } #print .teian .ptn li { margin-bottom:1mm; }
 /* 家族のまとめ表 */
 #print table.fam { width:100%; border-collapse:collapse; margin-top:2mm; }
 #print table.fam th { text-align:left; font-size:9.5pt; padding:2mm 2mm; border-bottom:0.6mm solid #000; white-space:nowrap; }
@@ -899,6 +911,58 @@ function pmInit() { if (!S.pm) S.pm = { c550: 1, c187: 0, h1210: 1, h1100: 0, h5
 function pmSrc() { return pmInit().src || (JSON.stringify(S.lines) === BLANK ? "man" : "est"); }
 function pmSet(k, v) { pmInit()[k] = v; doPrint(); }
 function pmAdd(k, d) { const M = pmInit(); M[k] = Math.max(0, Math.min(20, (M[k] || 0) + d)); doPrint(); }
+// ---- dポイントシミュレーション（ご提案「dポイント」）----
+// P＝入力（金額は今・おすすめで共通）。now／rec＝「今のまま」「おすすめ」のカード・ポイ活・銀行・でんき
+function ptInit() {
+  if (!S.pt) S.pt = { shop: "", town: "", bill: "", hikari: "", denki: "", gas: "", tsumi: "", diff: "", subs: [], grp: "A", more: false,
+    now: { card: "none", poi: "none", bank: false, den: "none", on: {} }, rec: { card: "gold", poi: "poimax", bank: true, den: "green" } };
+  return S.pt;
+}
+function ptSet(sc, k, v) { const P = ptInit(); (sc ? P[sc] : P)[k] = v; doPrint(); }
+function ptTog(kind, id) { const P = ptInit(); if (kind === "subs") { const i = P.subs.indexOf(id); if (i < 0) P.subs.push(id); else P.subs.splice(i, 1); } else P.now.on[id] = !P.now.on[id]; doPrint(); }
+// この店舗で、ドコモの銀行の口座開設をご案内できるか（銀行代理業の許可などを受けた代理店の店舗だけ）。iPadごとに覚える
+function ptBankShop(v) { try { if (v !== undefined) localStorage.setItem("ptBankShop", v ? "1" : "0"); return localStorage.getItem("ptBankShop") === "1"; } catch (e) { if (v !== undefined) ptBankShop._v = v; return !!ptBankShop._v; } }
+// ポイ活プランに変えた時の、プラン料金の差（月・税込）。入力がなければ「ドコモ MAX（無制限）→ ポイ活 MAX」の差
+function ptDiff(P, now) {
+  if (P.rec.poi === now.poi || P.rec.poi === "ahamopoi") return 0;
+  if (P.diff !== "" && P.diff != null) return Math.max(0, Number(P.diff) || 0);
+  if (now.poi === "none" && P.rec.poi === "poimax") { const a = PLANS.find(x => x.id === "poimax"), b = PLANS.find(x => x.id === "max"); return a.tiers[0].price - b.tiers[b.tiers.length - 1].price; }
+  return 0;
+}
+// 1つの組み合わせ（今のまま／おすすめ）で、毎月たまるポイントと、かかる費用を出す。est＝見積から取った値（見積と連動の時）
+function ptCalc(P, sc, isRec, est, nowSc) {
+  const C = POINTSIM, n = v => Math.max(0, Number(v) || 0), card = sc.card, has = card !== "none";
+  const shop = n(P.shop), town = Math.min(shop, n(P.town));
+  const step = t => (t.find(x => shop >= x[0]) || t[t.length - 1])[1];
+  const on = k => isRec ? true : !!(sc.on && sc.on[k]);
+  const rate = k => card === "platinum" ? step(C[k].plat) : (C[k].rate[card] || 0);
+  const pts = {}, cost = [];
+  pts.shop = has ? Math.floor(shop / 100) * C.shop : 0;
+  const pk = C.poi[sc.poi];
+  pts.poi = pk && has ? Math.min(pk.cap, Math.floor(shop * pk.rate[card] / 100)) : 0;
+  pts.bank = sc.bank && has ? Math.min(C.bank.cap, Math.floor(town * C.bank.y1[card] / 100)) : 0;
+  // 料金（ポイ活プランは、ポイ活特典でもらった分を引いた額が対象）
+  const grp = sc.poi === "poimax" || sc.poi === "ahamopoi" ? "A" : sc.poi === "poi20" ? "B" : (est ? est.grp : P.grp);
+  const billOk = pk ? !pk.noBill : (est ? est.billOk : P.grp !== "X");
+  const diff = isRec ? ptDiff(P, nowSc) : 0, billIn = est ? est.bill : n(P.bill);
+  pts.bill = has && billOk && billIn ? Math.floor(Math.max(0, Math.round((billIn + diff) / 1.1) - pts.poi) / 1000) * 1000 * rate("bill") / 100 : 0;
+  pts.hikari = has && on("hikari") && n(P.hikari) ? Math.floor(Math.round(n(P.hikari) / 1.1) / 1000) * 1000 * rate("hikari") / 100 : 0;
+  const den = n(P.denki) ? sc.den : "none", gasOn = on("gas") && n(P.gas) > 0;
+  if (den !== "none") {
+    const base = Math.floor(Math.round(n(P.denki) / 1.1) / 100) * 100;
+    const r = den === "green" ? (card === "platinum" ? step(C.denki.plat) : C.denki.green[card]) : (has ? C.denki.basic.card : C.denki.basic.other);
+    pts.denki = base * (r + (gasOn ? C.denki.gasPlus : 0)) / 100;
+    if (den === "green") cost.push(["ドコモでんき Green の料金", C.denki.greenFee]);
+  } else pts.denki = 0;
+  if (gasOn) { const g = den !== "none" ? C.gas.withDenki : C.gas.alone; pts.gas = Math.floor(Math.round(n(P.gas) / 1.1) / 100) * 100 * (has ? g.card : g.other) / 100; } else pts.gas = 0;
+  pts.subs = on("subs") && grp !== "X" ? P.subs.reduce((a, id) => { const x = C.subs.find(y => y.id === id); return a + (x ? (grp === "A" ? x.a : x.b) : 0); }, 0) : 0;
+  pts.tsumi = has && on("tsumi") && n(P.tsumi) ? Math.min(n(P.tsumi), C.tsumi.max) * (card === "platinum" ? step(C.tsumi.plat) : C.tsumi.rate[card]) / 100 : 0;
+  Object.keys(pts).forEach(k => pts[k] = Math.floor(pts[k]));
+  if (has && DCARD[card].fee) cost.unshift([DCARD[card].name + " の年会費（月あたり）", Math.round(DCARD[card].fee / 12)]);
+  if (pk && pk.fee) cost.push([pk.name + " オプション", pk.fee]);
+  if (diff) cost.push([pk.name + " にした時の、プラン料金の差", diff]);
+  return { pts, total: Object.values(pts).reduce((a, b) => a + b, 0), cost, costSum: cost.reduce((a, b) => a + b[1], 0), grp, y2bank: sc.bank && C.bank.y2[card] ? Math.min(C.bank.cap, Math.floor(town * step(C.bank.y2[card]) / 100)) : null };
+}
 let printMode = "each";   // each＝1回線ずつ1枚（家族はまとめ付き）／one＝全回線を1枚に
 function doPrint(mode) {
   if (mode) printMode = mode;
@@ -1146,7 +1210,53 @@ function doPrint(mode) {
       ※ドコモでんきセット割は、ドコモ MAX・ポイ活 MAX・ポイ活 20・ドコモ mini2 などが対象です（年齢による割引の期間中は適用されません）。ドコモ ガスは東邦ガスの都市ガスエリアが対象で、一部ご利用になれない地域があります。2026年11月時点の内容です。</div></div>`;
   };
 
-  const SHEETS = [["dcard", "dカード", cardPage], ["hikari", "ドコモ光", hikariPage], ["denki", "でんき・ガス", denkiPage]];
+  // ===== ご提案シート：dポイント（今のまま／おすすめ を並べて、毎月・1年の差を出す）=====
+  // 見積書のうしろには付けない（ご提案の画面だけ）
+  const ptEst = () => {
+    const xs = S.lines.map((l, k) => ({ l, r: rs[k] })), ids = xs.map(x => x.l.plan), ord = ["none", "general", "goldu", "gold", "platinum"];
+    const bill = xs.filter(x => x.r.cards.length && !DCARD_NO_POINT.includes(x.l.plan)).reduce((a, x) => a + x.r.planNet + x.r.voice, 0);
+    return { bill, billOk: bill > 0, card: xs.map(x => x.l.dcard || "none").sort((a, b) => ord.indexOf(b) - ord.indexOf(a))[0],
+      poi: ids.includes("poimax") ? "poimax" : ids.includes("poi20") ? "poi20" : "none",
+      grp: ids.some(i => ["max", "poimax", "ahamo"].includes(i)) ? "A" : ids.some(i => ["poi20", "eximo", "eximo_poikatsu", "giga5g", "gigapremier5g"].includes(i)) ? "B" : "X" };
+  };
+  const PT = ptInit(), ptE = man ? null : ptEst();
+  const ptNow = ptE ? Object.assign({}, PT.now, { card: ptE.card, poi: ptE.poi }) : PT.now;
+  const pointPage = () => {
+    if (printMode !== "prop" || typeof POINTSIM === "undefined") return "";
+    const P = PT, C = POINTSIM, num = v => Math.max(0, Number(v) || 0);
+    if (!num(P.shop) && !num(P.hikari) && !num(P.denki) && !num(P.tsumi) && !P.subs.length && !(ptE ? ptE.bill : num(P.bill))) return needIn("毎月のお買い物の金額（③）");
+    const a = ptCalc(P, ptNow, false, ptE, ptNow), b = ptCalc(P, P.rec, true, ptE, ptNow);
+    const d = b.total - a.total, dc = b.costSum - a.costSum, net = (d - dc) * 12, pt = v => v.toLocaleString("ja-JP") + "pt";
+    const cn = c => c === "none" ? "dカードなし" : DCARD[c].name, pn = k => C.poi[k] ? C.poi[k].name : "";
+    const combo = sc => [cn(sc.card), pn(sc.poi), sc.bank && sc.card !== "none" ? "ドコモの銀行で引落し" : ""].filter(Boolean).join(" ＋ ");
+    const LAB = { shop: ["お買い物（dカード・d払い）", "100円ごとに1pt"], poi: ["ポイ活プランの特典", "お買い物に上乗せ"], bank: ["ドコモの銀行 引落特典", "街のお店でのスマホ決済"],
+      bill: ["ケータイ料金", ""], hikari: ["ドコモ光の料金", ""], denki: ["ドコモでんきの料金", ""], gas: ["ドコモ ガスの料金", ""], subs: ["サブスク（爆アゲ セレクション）", "ドコモ経由のお申込み"], tsumi: ["dカード積立", "マネックス証券"] };
+    const rows = Object.keys(LAB).filter(k => a.pts[k] || b.pts[k]).map(k => `<tr><td>${LAB[k][0]}${LAB[k][1] ? `<small>${LAB[k][1]}</small>` : ""}</td><td>${a.pts[k] ? pt(a.pts[k]) : "—"}</td><td class="rec">${b.pts[k] ? pt(b.pts[k]) : "—"}</td></tr>`).join("");
+    const costs = (x, t) => `<div class="ptk"><b>${t}</b>${x.cost.length ? x.cost.map(c => `<div class="r"><span>${c[0]}</span><span>${yen(c[1])}</span></div>`).join("") : `<div class="r"><span>追加でかかる費用</span><span>なし</span></div>`}</div>`;
+    const rc = P.rec.card, notes = [];
+    if (C.poi[P.rec.poi]) notes.push(`${pn(P.rec.poi)}の特典（${cn(rc)}は +${C.poi[P.rec.poi].rate[rc]}%）は、dカードにお使いの携帯電話番号を登録し、携帯料金をそのカードでお支払いの場合の率です。その設定がない場合は +${C.poi[P.rec.poi].rate.general}%です。月 ${C.poi[P.rec.poi].cap.toLocaleString("ja-JP")}ptまで。期間・用途限定ポイント（進呈から93日間）で進呈されます。`);
+    if (P.rec.bank) notes.push(`ドコモの銀行の特典は、dカードのお引落し口座をドコモの銀行にして、dアカウントと連携した場合です。街のお店での、スマホのタッチ決済とd払い（dカード払い）が対象で、月 ${C.bank.cap.toLocaleString("ja-JP")}ptまで。2026年10月以降に発行されたdカードが対象です。上の数字は1年目の率です${b.y2bank !== null ? `（2年目以降は毎月のカードご利用額で変わり、今回のお買い物額の場合は 月 ${pt(b.y2bank)}。10万円未満の月は対象外）` : ""}。`);
+    if (rc === "platinum") notes.push(`dカード PLATINUM の料金・ドコモ光・でんき・積立のポイントは、入会3か月目以降の率（毎月のお買い物額で決まります）で計算しています。入会月から2か月後までは、一番高い率になります。`);
+    if (ptNow.card === "general" || rc === "general") notes.push(`dカード（年会費無料）のお買い物のポイントは、2027年1月ご利用分から、200円ごとに1ptになります（d払いのdカード払いは変わりません）。`);
+    if (b.pts.subs) notes.push(`サブスクは、ドコモ経由でお申込みの場合のポイントです。初回無料の期間や、プランの特典でご利用中のものは対象外です。`);
+    const bs = ptBankShop();
+    return `<div class="pg teian">
+      <div class="th"><div class="tl">ドコモをご利用のお客さまへ　dポイントのたまり方</div><div class="tm">${ds}　${esc(store)}</div></div>
+      <div class="tcatch">${d > 0 ? `お支払いをまとめると、dポイントが<br><b class="num">毎月 ＋${pt(d)}</b>　1年で <b>＋${pt(d * 12)}</b> 多くたまります。` : `毎月 <b class="num">${pt(b.total)}</b>　1年で <b>${pt(b.total * 12)}</b> たまります。`}</div>
+      <div class="tsub">${ptE ? "本日のお見積りの内容と、" : ""}うかがった毎月のお買い物額（${yen(num(P.shop))}）で計算した目安です。1pt＝1円分としてお使いいただけます。</div>
+      <table class="ptb"><tr><th>毎月たまるポイント</th><th>今のまま<small>${esc(combo(ptNow)) || "—"}</small></th><th class="rec">おすすめ<small>${esc(combo(P.rec))}</small></th></tr>
+        ${rows}<tr class="tot"><td>合計（毎月）</td><td>${pt(a.total)}</td><td class="rec">${pt(b.total)}</td></tr>
+        <tr class="yr"><td>1年で</td><td>${pt(a.total * 12)}</td><td class="rec">${pt(b.total * 12)}</td></tr></table>
+      <div class="ptks">${costs(a, "今のまま：毎月かかる費用")}${costs(b, "おすすめ：毎月かかる費用")}</div>
+      ${d > 0 ? `<div class="tnet ptnet">${dc > 0 ? `増える費用（月 ${yen(dc)}）を引いても、` : ""}${net > 0 ? `<b>1年で 約 ${yen(net)}分 プラス</b> です。` : `1年の差は 約 ${yen(net)}分 です。<span>お買い物の金額が増えるほど、プラスになります。</span>`}</div>` : ""}
+      ${notes.length ? `<ul class="ptn">${notes.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
+      <div class="tcta"><b>${rc !== ptNow.card ? "dカードのお申込みは、この場でスタッフがお手伝いします。" : "設定のしかたは、スタッフがご案内します。"}</b><span>${P.rec.bank ? (bs ? "ドコモの銀行の口座開設も、この場でご案内できます（お手続きは、お客さまのスマホで行います）。" : "ドコモの銀行の口座開設は、お客さまご自身でアプリからお手続きいただけます。") : "お手続きに必要なものは、スタッフにおたずねください。"}</span></div>
+      <div class="pn">※${C.asOf}時点の、ドコモ・dカード・ドコモの銀行の公式の内容で計算した目安です。ポイントの率・条件は予告なく変わる場合があり、実際のポイントはご利用状況により変わります。お買い物のポイントは1回のお支払いごとに計算されるため、合計額での計算と少し差が出ます。<br>
+      ※対象にならないお支払いがあります（電子マネーへのチャージ、ドコモの携帯料金、年会費、一部の公共料金・税金など）。d払いは、お支払い方法がdカード以外のクレジットカードの場合、ポイントの対象外です。<br>
+      ※料金のポイントは、割引後の基本料金・通話料（税抜1,000円ごと）が対象で、端末代金などは対象外です。ドコモ mini2・ahamo など対象外のプランがあります。でんきは中部電力エリア・ドコモ回線をお持ちの方の場合で、基本料金＋電力量料金（税抜）が対象です。</div></div>`;
+  };
+
+  const SHEETS = [["dcard", "dカード", cardPage], ["hikari", "ドコモ光", hikariPage], ["denki", "でんき・ガス", denkiPage], ["point", "dポイント", pointPage]];
   const PROPS = SHEETS.map(([id, name, f]) => ({ id, name, html: f() })).filter(x => x.html);
   const props = PROPS.filter(x => S.props[x.id] !== false).map(x => x.html);
   const isProp = printMode === "prop";
@@ -1188,6 +1298,27 @@ function doPrint(mode) {
     if (sheet === "denki") {
       if (man) ctl += row("③ 回線数", stp("d110", `<b class="a">${yen(PM_DENKI)}</b> 引き<small>新しいプラン（MAX・ポイ活・mini2・mini）。前のプランは割引なし</small>`));
       ctl += row(man ? "④ 電気・ガス" : "③ 電気・ガス", denGas);
+    }
+    if (sheet === "point" && typeof POINTSIM !== "undefined") {
+      const P = PT, CARDS = [["none", "dカードなし"], ["general", "dカード"], ["goldu", "GOLD U"], ["gold", "GOLD"], ["platinum", "PLATINUM"]];
+      const POIS = [["none", "ポイ活なし"], ["poimax", "ポイ活 MAX"], ["poi20", "ポイ活 20"], ["ahamopoi", "ahamo ポイ活"]];
+      const cards = (sc, list) => list.map(([v, n]) => pk(P[sc].card === v, n, `ptSet('${sc}','card','${v}')`)).join("");
+      const pois = sc => POIS.map(([v, n]) => pk(P[sc].poi === v, n, `ptSet('${sc}','poi','${v}')`)).join("");
+      ctl += row("③ 毎月のお買い物", pin("pt", "shop", "dカード・d払いで払う金額（月）", "例 100000") + pin("pt", "town", "うち、街のお店でスマホをかざして払う分", "例 50000") + `<small>コンビニ・スーパー・ネットのお買い物・公共料金など、カードやd払いにまとめられる金額です。「かざして払う分」は、ドコモの銀行の特典の計算に使います。</small>`);
+      ctl += row("④ 今", ptE ? `<small>見積の内容で計算しています（${CARDS.find(x => x[0] === ptNow.card)[1]}${ptNow.poi !== "none" ? "・" + POIS.find(x => x[0] === ptNow.poi)[1] : ""}）。変える時は「② 金額は」を「ここで手入力」に。</small>` : cards("now", CARDS) + `<div style="flex-basis:100%"></div>` + pois("now"));
+      ctl += row("⑤ おすすめ", cards("rec", CARDS.slice(3)) + `<div style="flex-basis:100%"></div>` + pois("rec") + `<div style="flex-basis:100%"></div>` + pk(P.rec.bank, "ドコモの銀行で引落し", `ptSet('rec','bank',${!P.rec.bank})`));
+      ctl += row("⑥ くわしく", pk(!P.more, "お買い物だけで計算", "ptSet('','more',false)") + pk(P.more, "料金・光・でんき・サブスク・積立も入れる", "ptSet('','more',true)"));
+      if (P.more) {
+        const n = v => Number(v) > 0;
+        ctl += row("料金", (ptE ? `<small>ケータイ料金は、見積の内容（月 ${yen(ptE.bill)}）で計算します。</small>` : pin("pt", "bill", "ケータイ料金の合計（月・税込）", "例 8000") + pk(P.grp === "A", "MAX・ahamo", "ptSet('','grp','A')") + pk(P.grp === "B", "ポイ活 20・eximo・ギガホ", "ptSet('','grp','B')") + pk(P.grp === "X", "mini2 など（料金のポイント対象外）", "ptSet('','grp','X')")) + pin("pt", "hikari", "ドコモ光の料金（月）", "例 5720"));
+        if (P.rec.poi !== ptNow.poi && P.rec.poi !== "ahamopoi") ctl += row("プランの差", pin("pt", "diff", "ポイ活プランにすると増える料金（月）", String(ptDiff(Object.assign({}, P, { diff: "" }), ptNow))) + `<small>空のままなら、ドコモ MAX（無制限）からポイ活 MAX に変えた時の差で計算します。</small>`);
+        ctl += row("でんき・ガス", pin("pt", "denki", "電気代（月・税込のだいたい）", "例 10000") + pin("pt", "gas", "ガス代（月）", "例 5000") + (n(P.denki) ? pk(P.rec.den === "green", "おすすめは Green", "ptSet('rec','den','green')") + pk(P.rec.den === "basic", "おすすめは Basic", "ptSet('rec','den','basic')") : ""));
+        ctl += row("サブスク", POINTSIM.subs.map(x => pk(P.subs.includes(x.id), x.name, `ptTog('subs','${x.id}')`)).join("") + `<small>ドコモ経由で申し込むと、毎月ポイントがもどるサービスです。</small>`);
+        ctl += row("積立", pin("pt", "tsumi", "dカード積立（月）", "例 30000") + `<small>月5万円までの分で計算します。</small>`);
+        const used = [["hikari", "ドコモ光", n(P.hikari)], ["gas", "ドコモ ガス", n(P.gas)], ["subs", "サブスク（ドコモ経由）", P.subs.length], ["tsumi", "dカード積立", n(P.tsumi)]].filter(x => x[2]);
+        if (used.length || n(P.denki) || !ptE) ctl += row("今、もう<br>使っているもの", used.map(([k, t]) => pk(!!P.now.on[k], t, `ptTog('on','${k}')`)).join("") + (n(P.denki) ? pk(P.now.den === "green", "でんき Green", `ptSet('now','den','${P.now.den === "green" ? "none" : "green"}')`) + pk(P.now.den === "basic", "でんき Basic", `ptSet('now','den','${P.now.den === "basic" ? "none" : "basic"}')`) : "") + pk(P.now.bank, "ドコモの銀行で引落し", `ptSet('now','bank',${!P.now.bank})`) + `<small>色をつけたものは「今のまま」にも入ります。</small>`);
+      }
+      ctl += row("この店舗", pk(ptBankShop(), "ドコモの銀行の口座開設を、ご案内できる", "ptBankShop(true);doPrint()") + pk(!ptBankShop(), "ご案内できない（特典の説明まで）", "ptBankShop(false);doPrint()") + `<small>銀行代理業の許可などを受けた代理店の店舗だけが、口座開設をご案内できます。このiPadに覚えます。</small>`);
     }
   }
   ctl += `<div class="hint">「印刷する」で印刷画面が開かない時は、iPadのSafariなら画面上の共有ボタン（□↑）→「プリント」で印刷できます。</div>`;
