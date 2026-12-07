@@ -1,9 +1,14 @@
 // 毎朝の自動チェック結果（daily_update.py が書き出し）
 const UPDATES = {
- "checked_at": "2026-12-06 10:28",
+ "checked_at": "2026-12-07 10:43",
  "ok": true,
  "message": "",
  "news": [
+  {
+   "date": "2026-12-07",
+   "kind": "store",
+   "text": "店頭の割引の変更 12件：iPad mini（A20 Pro）(128GB)（新規）なし→33,000円／iPad mini（A20 Pro）(128GB)（機種変更）なし→33,000円／iPad mini（A20 Pro）(256GB)（新規）なし→33,000円／iPad mini（A20 Pro）(256GB)（機種変更）なし→33,000円／iPad mini（A20 Pro）(512GB)（新規）なし→33,000円／iPad mini（A20 Pro）(512GB)（機種変更）なし→33,000円／iPad（A16）(128GB)（新規）なし→33,000円／iPad（A16）(128GB)（機種変更）なし→33,000円／iPad（A16）(256GB)（新規）なし→33,000円／iPad（A16）(256GB)（機種変更）なし→33,000円／iPad（A16）(512GB)（新規）なし→33,000円／iPad（A16）(512GB)（機種変更）なし→33,000円"
+  },
   {
    "date": "2026-12-01",
    "kind": "price",
