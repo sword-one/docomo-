@@ -1,6 +1,6 @@
 // お手続きに必要なもの：公式ページの毎朝チェック結果（update/docs.py が書き出し）
 const DOCS_STATUS = {
- "checked_at": "2026-12-07 10:43",
+ "checked_at": "2026-12-08 15:39",
  "verified": "2026-12-05",
  "changed": [],
  "failed": [],
