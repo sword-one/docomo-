@@ -1,6 +1,6 @@
 // 毎朝の自動チェック結果（daily_update.py が書き出し）
 const UPDATES = {
- "checked_at": "2026-12-08 15:39",
+ "checked_at": "2026-12-09 13:32",
  "ok": true,
  "message": "",
  "news": [
@@ -118,16 +118,6 @@ const UPDATES = {
    "date": "2026-11-26",
    "kind": "price",
    "text": "機種代金の変更 2件：iPhone 17 Pro Max (1TB)（店頭のみ）（のりかえ）338,250円→349,250円／Samsung Galaxy S26 SC-51G（256GB）（機種変更）136,290円→152,790円"
-  },
-  {
-   "date": "2026-11-24",
-   "kind": "price",
-   "text": "機種代金の変更 3件：Google Pixel 10a（128GB）（のりかえ）51,513円→64,713円／Google Pixel 10a（128GB）（新規）95,513円→108,570円／Google Pixel 10a（128GB）（機種変更）95,513円→108,570円"
-  },
-  {
-   "date": "2026-11-24",
-   "kind": "store",
-   "text": "店頭の割引の変更 2件：Google Pixel 10a（128GB）（のりかえ）44,000円→43,857円／Google Pixel 10a（128GB）（新規）33,000円→32,857円"
   }
  ]
 };
