@@ -327,6 +327,16 @@ def main():
         save_json("docs_prev.json", {"changed": dst["changed"]})
     except Exception as e:   # noqa
         log("必要書類のページの確認でエラー", e)
+    # dポイントシミュレーションの数字の出どころ（公式ページ）が、確認した時から変わっていないか
+    try:
+        import points
+        pst = points.run(NOW)
+        pprev = load_json("points_prev.json", {"changed": []})
+        newly = [n for n in pst["changed"] if n not in pprev.get("changed", [])]
+        if newly: news.append({"date": TODAY, "kind": "point", "text": "dポイントの公式ページが更新されました：" + "、".join(newly) + "。ご提案「dポイント」の数字を確認してください"})
+        save_json("points_prev.json", {"changed": pst["changed"]})
+    except Exception as e:   # noqa
+        log("ポイントのページの確認でエラー", e)
     st = {"news": news, "auto_plans": auto_plans, "plan_overrides": overrides}
     write_updates(st, news, status)
     return 0

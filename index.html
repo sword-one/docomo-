@@ -313,7 +313,7 @@ body.pvopen { overflow:hidden; }
 </style>
 <script>
 // 毎日更新されるデータを、iPadに古いまま残さず必ず最新で読み込む
-(function () { const v = Date.now(); ["data.js", "devices.js", "hosho.js", "updates.js", "docs.js"].forEach(f => document.write('<script src="' + f + '?v=' + v + '"><\/script>')); })();
+(function () { const v = Date.now(); ["data.js", "devices.js", "hosho.js", "updates.js", "docs.js", "points.js"].forEach(f => document.write('<script src="' + f + '?v=' + v + '"><\/script>')); })();
 </script>
 </head>
 <body>
@@ -515,6 +515,8 @@ function chargerBox(l) {
 // ahamo を店頭で手続きする時のサポート料金（新規・のりかえ＝お申込みサポート／それ以外＝お手続きサポート）
 // お手続きに必要なもの：お手続きの種類・分割払い・外国籍かどうかで、載せる項目を決める
 function docsLive() { return (typeof DOCS_STATUS !== "undefined" && DOCS_STATUS && DOCS_STATUS.live) || {}; }
+// dポイントの数字の出どころ（公式ページ）が、確認した時から変わっていれば、その名前の一覧を返す
+function pointsChanged() { return typeof POINTS_STATUS !== "undefined" && POINTS_STATUS && (POINTS_STATUS.changed || []).length ? POINTS_STATUS.changed : null; }
 function docsChanged() { return typeof DOCS_STATUS !== "undefined" && DOCS_STATUS && (DOCS_STATUS.changed || []).length ? DOCS_STATUS.changed : null; }
 function docsFor(l, r) {
   if (typeof DOCS === "undefined" || l.contract === "plan") return [];
@@ -1251,7 +1253,7 @@ function doPrint(mode) {
       ${d > 0 ? `<div class="tnet ptnet">${dc > 0 ? `増える費用（月 ${yen(dc)}）を引いても、` : ""}${net > 0 ? `<b>1年で 約 ${yen(net)}分 プラス</b> です。` : `1年の差は 約 ${yen(net)}分 です。<span>お買い物の金額が増えるほど、プラスになります。</span>`}</div>` : ""}
       ${notes.length ? `<ul class="ptn">${notes.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
       <div class="tcta"><b>${rc !== ptNow.card ? "dカードのお申込みは、この場でスタッフがお手伝いします。" : "設定のしかたは、スタッフがご案内します。"}</b><span>${P.rec.bank ? (bs ? "ドコモの銀行の口座開設も、この場でご案内できます（お手続きは、お客さまのスマホで行います）。" : "ドコモの銀行の口座開設は、お客さまご自身でアプリからお手続きいただけます。") : "お手続きに必要なものは、スタッフにおたずねください。"}</span></div>
-      <div class="pn">※${C.asOf}時点の、ドコモ・dカード・ドコモの銀行の公式の内容で計算した目安です。ポイントの率・条件は予告なく変わる場合があり、実際のポイントはご利用状況により変わります。お買い物のポイントは1回のお支払いごとに計算されるため、合計額での計算と少し差が出ます。<br>
+      <div class="pn">※${C.asOf}時点の、ドコモ・dカード・ドコモの銀行の公式の内容で計算した目安です。ポイントの率・条件は予告なく変わる場合があり、実際のポイントはご利用状況により変わります。${pointsChanged() ? "<b>公式の案内が更新されている可能性があります。最新の内容はスタッフがご案内します。</b>" : ""}お買い物のポイントは1回のお支払いごとに計算されるため、合計額での計算と少し差が出ます。<br>
       ※対象にならないお支払いがあります（電子マネーへのチャージ、ドコモの携帯料金、年会費、一部の公共料金・税金など）。d払いは、お支払い方法がdカード以外のクレジットカードの場合、ポイントの対象外です。<br>
       ※料金のポイントは、割引後の基本料金・通話料（税抜1,000円ごと）が対象で、端末代金などは対象外です。ドコモ mini2・ahamo など対象外のプランがあります。でんきは中部電力エリア・ドコモ回線をお持ちの方の場合で、基本料金＋電力量料金（税抜）が対象です。</div></div>`;
   };
@@ -1304,6 +1306,8 @@ function doPrint(mode) {
       const POIS = [["none", "ポイ活なし"], ["poimax", "ポイ活 MAX"], ["poi20", "ポイ活 20"], ["ahamopoi", "ahamo ポイ活"]];
       const cards = (sc, list) => list.map(([v, n]) => pk(P[sc].card === v, n, `ptSet('${sc}','card','${v}')`)).join("");
       const pois = sc => POIS.map(([v, n]) => pk(P[sc].poi === v, n, `ptSet('${sc}','poi','${v}')`)).join("");
+      const pch = pointsChanged();
+      if (pch) ctl += `<div class="warn" style="margin:6px 0">⚠ dポイントの公式ページが更新されています（${pch.map(esc).join("／")}）。下の数字が古い可能性があるので、お客さまにお渡しする前に、公式ページで確認してください。</div>`;
       ctl += row("③ 毎月のお買い物", pin("pt", "shop", "dカード・d払いで払う金額（月）", "例 100000") + pin("pt", "town", "うち、街のお店でスマホをかざして払う分", "例 50000") + `<small>コンビニ・スーパー・ネットのお買い物・公共料金など、カードやd払いにまとめられる金額です。「かざして払う分」は、ドコモの銀行の特典の計算に使います。</small>`);
       ctl += row("④ 今", ptE ? `<small>見積の内容で計算しています（${CARDS.find(x => x[0] === ptNow.card)[1]}${ptNow.poi !== "none" ? "・" + POIS.find(x => x[0] === ptNow.poi)[1] : ""}）。変える時は「② 金額は」を「ここで手入力」に。</small>` : cards("now", CARDS) + `<div style="flex-basis:100%"></div>` + pois("now"));
       ctl += row("⑤ おすすめ", cards("rec", CARDS.slice(3)) + `<div style="flex-basis:100%"></div>` + pois("rec") + `<div style="flex-basis:100%"></div>` + pk(P.rec.bank, "ドコモの銀行で引落し", `ptSet('rec','bank',${!P.rec.bank})`));

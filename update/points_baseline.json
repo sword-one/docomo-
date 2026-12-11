@@ -1,0 +1,108 @@
+{
+ "_verified": "2026-12-11",
+ "poimax": {
+  "name": "ドコモ ポイ活 MAX",
+  "url": "https://www.docomo.ne.jp/charge/docomo_poikatsu_max/",
+  "mode": "num",
+  "hash": "db6201d3d928ebf0",
+  "lines": 52
+ },
+ "poi20": {
+  "name": "ドコモ ポイ活 20",
+  "url": "https://www.docomo.ne.jp/charge/docomo_poikatsu_20/",
+  "mode": "num",
+  "hash": "a26488528866fbbf",
+  "lines": 46
+ },
+ "poimaxpdf": {
+  "name": "ドコモ ポイ活 MAX の提供条件書（PDF）",
+  "url": "https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/docomo_poikatsu_max.pdf",
+  "mode": "pdf",
+  "hash": "f3fa0a7e75804587",
+  "lines": 1
+ },
+ "poi20pdf": {
+  "name": "ドコモ ポイ活 20 の提供条件書（PDF）",
+  "url": "https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/docomo_poikatsu_20.pdf",
+  "mode": "pdf",
+  "hash": "a229797707bf95e8",
+  "lines": 1
+ },
+ "ahamopoi": {
+  "name": "ahamo ポイ活",
+  "url": "https://ahamo.com/special/poikatsu/",
+  "mode": "num",
+  "hash": "5caea83121d06210",
+  "lines": 71
+ },
+ "kaitei": {
+  "name": "ポイ活プランの料金ポイントの改定",
+  "url": "https://www.docomo.ne.jp/charge/dpoint_kaitei/",
+  "mode": "all",
+  "hash": "c2656592e3cd0a46",
+  "lines": 99
+ },
+ "dcardkaitei": {
+  "name": "dカードの改定のお知らせ",
+  "url": "https://dcard.docomo.ne.jp/std/info/correction20260901.html",
+  "mode": "num",
+  "hash": "822d69b1f9192dfe",
+  "lines": 80
+ },
+ "dcardpresent": {
+  "name": "dカードの料金ポイント",
+  "url": "https://dcard.docomo.ne.jp/st/dpoint_present/index.html",
+  "mode": "num",
+  "hash": "9038a8cbc20ef22b",
+  "lines": 20
+ },
+ "bank": {
+  "name": "ドコモの銀行 引落特典",
+  "url": "https://dcard.docomo.ne.jp/st/dneobank_monex_benefits/index.html",
+  "mode": "num",
+  "hash": "45fb390f7c22e747",
+  "lines": 42
+ },
+ "hikari": {
+  "name": "ドコモ光・でんきのポイント改定のお知らせ",
+  "url": "https://www.docomo.ne.jp/info/notice/page/260901_00.html",
+  "mode": "num",
+  "hash": "e00be231677ce183",
+  "lines": 78
+ },
+ "denki": {
+  "name": "ドコモでんき Green（中部）",
+  "url": "https://denki.docomo.ne.jp/plan/green_chubu/",
+  "mode": "num",
+  "hash": "b1688926034c6305",
+  "lines": 84
+ },
+ "denkipdf": {
+  "name": "ドコモでんき ポイントの提供条件（PDF）",
+  "url": "https://denki.docomo.ne.jp/assets_brand/pdf/terms/docomodenki_point_2026_0401.pdf",
+  "mode": "pdf",
+  "hash": "ef25aaa2b9865f95",
+  "lines": 1
+ },
+ "gas": {
+  "name": "ドコモ ガス",
+  "url": "https://denki.docomo.ne.jp/gas/",
+  "mode": "num",
+  "hash": "cb84fb4b51196a20",
+  "lines": 189
+ },
+ "bakuage": {
+  "name": "爆アゲ セレクション",
+  "url": "https://ssw.web.docomo.ne.jp/bakuage/",
+  "mode": "num",
+  "hash": "6fcf79fd7f945a1c",
+  "lines": 257
+ },
+ "tsumi": {
+  "name": "dカード積立",
+  "url": "https://monex.docomo.ne.jp/service/nisa/dcard/index.html",
+  "mode": "num",
+  "hash": "2f692bf5843c8d0d",
+  "lines": 36
+ }
+}
