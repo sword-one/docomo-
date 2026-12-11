@@ -16,6 +16,8 @@ whole=True は <main> に絞らずページ全体から行を取る（表が <ma
 基準を取り直す（数字を確認し直した後）:  python update/points.py --baseline
 """
 import datetime, difflib, hashlib, html, io, json, os, re, ssl, sys, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import points_live
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -75,32 +77,33 @@ def to_text(b, whole=False):
 
 
 def snapshot(url, mode, whole):
-    """そのページの「比べる中身」を返す。(文字列, 指紋)。読めなかった時は例外。"""
+    """そのページの「比べる中身」を返す。(文字列, 指紋, 読み取り用の全文)。読めなかった時は例外。"""
     b = fetch_raw(url)
     if mode == "pdf":
         if not b.startswith(b"%PDF"): raise RuntimeError("PDFではありません")
         h = hashlib.sha256(b).hexdigest()[:16]
-        return "PDFファイル %d バイト／指紋 %s" % (len(b), h), h
+        return "PDFファイル %d バイト／指紋 %s" % (len(b), h), h, ""
     t = to_text(b, whole)
+    full = t
     if mode == "num":
         lines = [x for x in t.split("\n") if NUM.search(x)]
         if len(lines) < 3: raise RuntimeError("数字の行が読み取れません（%d行）" % len(lines))
         t = "\n".join(lines)
     elif len(t) < 300:
         raise RuntimeError("本文が短すぎます（%d文字）" % len(t))
-    return t, hashlib.sha256(re.sub(r"\s+", "", t).encode("utf-8")).hexdigest()[:16]
+    return t, hashlib.sha256(re.sub(r"\s+", "", t).encode("utf-8")).hexdigest()[:16], full
 
 
 def run(now=None):
     now = now or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
     base = json.load(open(BASELINE, encoding="utf-8")) if os.path.exists(BASELINE) else {}
-    pages, changed, failed = [], [], []
+    pages, changed, failed, full, auto_changed = [], [], [], {}, []
     for key, name, url, mode, whole in PAGES:
         try:
-            t, h = snapshot(url, mode, whole)
+            t, h, full[key] = snapshot(url, mode, whole)
             same = base.get(key, {}).get("hash") == h
             if not same and key in base:
-                changed.append(name)
+                (auto_changed if key in points_live.AUTO_KEYS else changed).append(name)
                 try:   # どの行が変わったかを残す（確認する人・クロ用。画面には出さない）
                     old = io.open(os.path.join(TEXTDIR, key + ".txt"), encoding="utf-8").read().rstrip("\n").split("\n")
                     d = list(difflib.unified_diff(old, t.split("\n"), "確認した時", "今", lineterm="", n=0))
@@ -111,7 +114,15 @@ def run(now=None):
         except Exception as e:   # noqa  読めなかった日は「変更」とはしない
             failed.append(name); pages.append({"key": key, "name": name, "url": url, "ok": False, "same": None})
             print("[points]", key, e)
-    status = {"checked_at": now.strftime("%Y-%m-%d %H:%M"), "verified": base.get("_verified", ""), "changed": changed, "failed": failed, "pages": pages}
+    # 公式ページの数字を読み取る。読めた分は見積ツールが POINTSIM に上書きする（＝公式と連動）
+    live, live_failed = points_live.extract(full, {k: n for k, n, *_ in PAGES})
+    # 自動で反映できるページが変わっていても、数字が読み取れていれば注意は出さない（auto_changed に記録だけ）。
+    # 読み取れなかったページは、数字が古いままかもしれないので、注意を出す側（changed）に回す
+    auto_changed = [n for n in auto_changed if n not in live_failed]
+    for n in live_failed:
+        if n not in changed: changed.append(n)
+    status = {"checked_at": now.strftime("%Y-%m-%d %H:%M"), "verified": base.get("_verified", ""), "changed": changed, "auto_changed": auto_changed,
+              "failed": failed, "live_failed": live_failed, "pages": pages, "live": live}
     js = "// dポイントシミュレーションの数字の出どころ：公式ページの毎朝チェック結果（update/points.py が書き出し）\nconst POINTS_STATUS = " + json.dumps(status, ensure_ascii=False, indent=1) + ";\n"
     open(os.path.join(ROOT, "points.js"), "w", encoding="utf-8", newline="\n").write(js)
     return status
@@ -124,7 +135,7 @@ def make_baseline():
     os.makedirs(TEXTDIR, exist_ok=True)
     for key, name, url, mode, whole in PAGES:
         try:
-            t, h = snapshot(url, mode, whole)
+            t, h, _ = snapshot(url, mode, whole)
         except Exception as e:   # noqa  読めないページは前の基準を残す（消さない）
             print("[points] 基準を取れません（前の基準を残します）", key, e)
             if key in old: base[key] = old[key]

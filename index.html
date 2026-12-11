@@ -352,6 +352,23 @@ const DEV = (typeof DEVICES !== "undefined") ? DEVICES : [];
 if (typeof AUTO_PLANS !== "undefined") AUTO_PLANS.forEach(ap => { if (!PLANS.find(x => x.id === ap.id)) PLANS.push(ap); });
 if (typeof PLAN_OVERRIDES !== "undefined") Object.entries(PLAN_OVERRIDES).forEach(([id, t]) => { const p = PLANS.find(x => x.id === id); if (!p) return;
   Object.entries(t).forEach(([i, v]) => { if (p.tiers[i] && p.tiers[i].price !== v) { p.tiers[i].price = v; p.changed = true; } }); });
+// 毎朝、公式ページから読み取ったdポイントの率・上限・還元ポイント数を、data.js の POINTSIM に上書きする（読めた分だけ。update/points_live.py）
+// ＝公式が変わると、次の朝にご提案「dポイント」の数字も変わる。読めなかった分野は data.js の数字のまま（画面に注意が出る）
+const POINT_LIVE = [];   // data.js の数字と違っていて、上書きした所
+(function () {
+  const ST = typeof POINTS_STATUS !== "undefined" ? POINTS_STATUS : null, L = ST && ST.live;
+  if (!L || typeof POINTSIM === "undefined") return;
+  const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+  const merge = (dst, src, path) => Object.keys(src).forEach(k => {
+    if (isObj(src[k]) && isObj(dst[k])) merge(dst[k], src[k], path + "/" + k);
+    else if (JSON.stringify(dst[k]) !== JSON.stringify(src[k])) { POINT_LIVE.push(path + "/" + k); dst[k] = src[k]; }
+  });
+  const { subs, ...rest } = L;
+  merge(POINTSIM, rest, "");
+  if (subs) POINTSIM.subs.forEach(x => { if (subs[x.id]) merge(x, subs[x.id], "/subs/" + x.id); });
+  const m = /^(\d+)-(\d+)-(\d+)/.exec(ST.checked_at || "");
+  if (m && Object.keys(L).length) POINTSIM.asOf = `${+m[1]}年${+m[2]}月${+m[3]}日`;
+})();
 function renderNews() {
   if (typeof UPDATES === "undefined" || !UPDATES) { $("news").innerHTML = ""; return; }
   const U = UPDATES, age = (Date.now() - new Date(U.checked_at.replace(" ", "T") + ":00+09:00")) / 86400000;
@@ -1322,6 +1339,8 @@ function doPrint(mode) {
         const used = [["hikari", "ドコモ光", n(P.hikari)], ["gas", "ドコモ ガス", n(P.gas)], ["subs", "サブスク（ドコモ経由）", P.subs.length], ["tsumi", "dカード積立", n(P.tsumi)]].filter(x => x[2]);
         if (used.length || n(P.denki) || !ptE) ctl += row("今、もう<br>使っているもの", used.map(([k, t]) => pk(!!P.now.on[k], t, `ptTog('on','${k}')`)).join("") + (n(P.denki) ? pk(P.now.den === "green", "でんき Green", `ptSet('now','den','${P.now.den === "green" ? "none" : "green"}')`) + pk(P.now.den === "basic", "でんき Basic", `ptSet('now','den','${P.now.den === "basic" ? "none" : "basic"}')`) : "") + pk(P.now.bank, "ドコモの銀行で引落し", `ptSet('now','bank',${!P.now.bank})`) + `<small>色をつけたものは「今のまま」にも入ります。</small>`);
       }
+      if (typeof POINTS_STATUS !== "undefined" && POINTS_STATUS && POINTS_STATUS.live && Object.keys(POINTS_STATUS.live).length)
+        ctl += `<div class="hint">ドコモの銀行・ケータイ料金・でんき・ahamo ポイ活・サブスクの率と、ポイ活の上限は、毎朝 公式ページから読み取って自動で反映しています（最終チェック ${esc(POINTS_STATUS.checked_at)}）${(POINTS_STATUS.auto_changed || []).length ? "。公式ページの更新を反映済み：" + POINTS_STATUS.auto_changed.map(esc).join("／") : ""}。ポイ活 MAX・ポイ活 20 の率、ドコモ光、積立は、公式が変わると上に注意が出ます。</div>`;
       ctl += row("この店舗", pk(ptBankShop(), "ドコモの銀行の口座開設を、ご案内できる", "ptBankShop(true);doPrint()") + pk(!ptBankShop(), "ご案内できない（特典の説明まで）", "ptBankShop(false);doPrint()") + `<small>銀行代理業の許可などを受けた代理店の店舗だけが、口座開設をご案内できます。このiPadに覚えます。</small>`);
     }
   }

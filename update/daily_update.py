@@ -334,7 +334,13 @@ def main():
         pprev = load_json("points_prev.json", {"changed": []})
         newly = [n for n in pst["changed"] if n not in pprev.get("changed", [])]
         if newly: news.append({"date": TODAY, "kind": "point", "text": "dポイントの公式ページが更新されました：" + "、".join(newly) + "。ご提案「dポイント」の数字を確認してください"})
-        save_json("points_prev.json", {"changed": pst["changed"]})
+        # 公式から読み取った数字が前の日と変わっていたら、見積ツールの数字も自動で変わる。何が変わったかをお知らせに出す
+        import points_live
+        lab = {"bank": "ドコモの銀行", "bill": "ケータイ料金のポイント", "denki": "ドコモでんき", "poi": "ポイ活", "subs": "サブスク"}
+        diff = [lab.get(d.split("/")[0], d.split("/")[0]) + "（" + d + "）" for d in points_live.describe(pprev.get("live"), pst["live"])]
+        if diff: news.append({"date": TODAY, "kind": "point", "text": "dポイントの数字を、公式に合わせて自動で更新しました：" + "、".join(diff[:8]) + (" ほか" if len(diff) > 8 else "")})
+        live = dict(pprev.get("live") or {}); live.update(pst["live"])   # 読めなかった分野は、前に読めた値を覚えておく（比べる用）
+        save_json("points_prev.json", {"changed": pst["changed"], "live": live})
     except Exception as e:   # noqa
         log("ポイントのページの確認でエラー", e)
     st = {"news": news, "auto_plans": auto_plans, "plan_overrides": overrides}
