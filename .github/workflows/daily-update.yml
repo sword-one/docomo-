@@ -1,8 +1,19 @@
 name: 毎朝の料金・機種チェック
+# ドコモショップの営業時間（9:00〜20:00）には数字を動かさない。開店前（8:30）までに、その日の最新の内容にしておく。
+#  ・GitHubの時刻指定は数時間遅れたり飛ばされたりするので、夜中に動かす機会を7回用意する（どれか1回動けばよい）
+#  ・その日の更新がもう終わっていたら、残りの回は何もせずに終わる（ドコモのサイトを見に行くのは1日1回）
+#  ・遅れて 0:30〜8:00（日本時間）の外で始まった回は、何もせずに終わる（1回に15〜20分かかるので、8:00までに始めれば8:30に間に合う）
+#  ・日付が変わってから動かす（料金の改定は日付の変わり目で切りかわるため）
 on:
-  schedule:
-    - cron: "0 20 * * *"   # 毎日 5:00（日本時間）
-  workflow_dispatch: {}     # 手動でも実行できる
+  schedule:            # 時刻は世界標準時（日本時間 −9時間）。混みやすい「0分ちょうど」は避ける
+    - cron: "37 15 * * *"   # 日本時間 0:37
+    - cron: "17 17 * * *"   # 日本時間 2:17
+    - cron: "47 18 * * *"   # 日本時間 3:47
+    - cron: "47 19 * * *"   # 日本時間 4:47
+    - cron: "47 20 * * *"   # 日本時間 5:47
+    - cron: "47 21 * * *"   # 日本時間 6:47
+    - cron: "27 22 * * *"   # 日本時間 7:27
+  workflow_dispatch: {}     # 手動の実行は、時間帯に関係なく必ず動く
 permissions:
   contents: write
 concurrency: daily-update
@@ -12,12 +23,29 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: 動かしてよい時間か、今日の更新が終わっていないかを確かめる
+        id: gate
+        run: |
+          now=$(TZ=Asia/Tokyo date '+%H%M')
+          today=$(TZ=Asia/Tokyo date '+%Y-%m-%d')
+          last=$(grep -o '"checked_at": "[^"]*"' updates.js | head -1 | cut -d'"' -f4)
+          ok=$(grep -o '"ok": [a-z]*' updates.js | head -1 | awk '{print $2}')
+          run=yes
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "$now" -lt 0030 ] || [ "$now" -ge 0800 ]; then run=no; echo "営業時間にかかるので見送り（日本時間 $now）"; fi
+            if [ "${last%% *}" = "$today" ] && [ "$ok" = "true" ]; then run=no; echo "今日の更新は終わっています（$last）"; fi
+          fi
+          echo "日本時間 $now ／ 前回 $last（ok=$ok）→ 実行=$run"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'yes'
         with:
           python-version: "3.12"
       - name: ドコモ公式サイトから取得
+        if: steps.gate.outputs.run == 'yes'
         run: python update/daily_update.py
       - name: 変更があれば保存
+        if: steps.gate.outputs.run == 'yes'
         run: |
           git config user.name "mitsumori-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
