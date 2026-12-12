@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>出退勤から給料を出す</title>
+<meta name="claude:search" content="打刻の記録（日付・出勤・退勤・休憩）を貼ると、日給・時給・月給のスタッフごとに、時間外・休日・深夜の割増を労働基準法どおりに計算して総支給額と内訳を出し、勤務地の最低賃金を下回っていないかも確かめる試算ツール。日ごとの労働時間を横に並べた棒で見せ、休憩不足や週休ゼロの注意も出す。給与ソフトに渡すCSVもコピーできる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111,#eceef0);--mute:light-dark(#5c6066,#9aa0a6);--line:light-dark(#c9cbcf,#33363b);--acc:#ff4f00;--ot:light-dark(#111,#eceef0);--hol:#c13a00;--base:light-dark(#9ea2a8,#5b6067)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,"Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(22px,3vw,28px);font-weight:600;margin:0}
+h2{font-size:18px;font-weight:600;margin:0 0 10px}
+.small{font-size:13px;color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.read{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:24px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:18px}
+.total{font-size:clamp(44px,8vw,76px);font-weight:600;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.total span{font-size:.4em;font-weight:500;margin-left:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+.facts div{border-left:1px solid var(--line);padding-left:10px}
+.facts b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.facts .hot b{color:var(--acc)}
+.scale{margin:22px 0 6px;display:flex;align-items:flex-end;gap:3px;height:220px;border-bottom:1px solid var(--ink);position:relative}
+.scale .lim{position:absolute;left:0;right:0;border-top:1px dashed var(--acc)}
+.scale .lim i{position:absolute;right:0;top:-18px;font-style:normal;font-size:12px;color:var(--acc)}
+.day{flex:1;display:flex;flex-direction:column-reverse;height:100%;position:relative}
+.day s{display:block;text-decoration:none}
+.day .b{background:var(--base)}.day .o{background:var(--ot)}.day .h{background:var(--hol)}.day .p{background:repeating-linear-gradient(45deg,var(--base) 0 3px,transparent 3px 6px)}
+.day .n{position:absolute;left:0;right:0;height:3px;background:var(--acc)}
+.days{display:flex;gap:3px;font-size:11px;color:var(--mute);text-align:center}
+.days span{flex:1}.days .su{color:var(--acc)}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:8px 0 22px}
+.key i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:5px}
+.warn{background:var(--acc);color:#fff;padding:12px 16px;margin:0 0 22px}
+.warn ul{margin:4px 0 0;padding-left:20px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px}
+@media(max-width:820px){.read,.cols{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);padding:16px;border:1px solid var(--line)}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;font:16px/1.4 Geist,"Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:9px 10px;min-height:44px}
+textarea{min-height:260px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+button{font:500 15px Geist,"Noto Sans JP",sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--mute);font-size:13px}
+td.note{color:var(--acc);text-align:left}
+.scroll{overflow-x:auto}
+.brk{margin-top:14px}
+.brk div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 0}
+.brk div b{font-weight:600}
+.brk .z{color:var(--mute)}
+pre{overflow-x:auto;font-size:13px;background:var(--bg);padding:10px;border:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>出退勤から給料を出す（試作）</h1>
+    <span class="small">計算は労働基準法の割増どおり。控除（税・社保）の前の総支給まで</span>
+  </div>
+
+  <div class="read">
+    <div>
+      <div class="small" id="who">総支給</div>
+      <div class="total" id="total">0<span>円</span></div>
+      <div class="small" id="mw"></div>
+    </div>
+    <div class="facts" id="facts"></div>
+  </div>
+
+  <div class="scale" id="scale"></div>
+  <div class="days" id="days"></div>
+  <div class="key">
+    <span><i style="background:var(--base)"></i>所定内</span>
+    <span><i style="background:var(--ot)"></i>時間外（25%）</span>
+    <span><i style="background:var(--hol)"></i>法定休日（35%）</span>
+    <span><i style="background:repeating-linear-gradient(45deg,var(--base) 0 3px,transparent 3px 6px)"></i>有給</span>
+    <span><i style="background:var(--acc);height:3px;vertical-align:3px"></i>深夜あり</span>
+    <span>点線＝1日8時間</span>
+  </div>
+
+  <div class="warn" id="warn" hidden></div>
+
+  <div class="cols">
+    <section>
+      <h2>スタッフの条件</h2>
+      <label for="name">名前</label><input id="name">
+      <label for="pref">勤務地（最低賃金の判定）</label>
+      <select id="pref"></select>
+      <label for="type">給与の形</label>
+      <select id="type"><option value="daily">日給</option><option value="hourly">時給</option><option value="monthly">月給</option></select>
+      <div class="two">
+        <div><label for="wage" id="wageL">日給（円）</label><input id="wage" type="number" inputmode="numeric"></div>
+        <div><label for="allowance">割増の基礎に入る手当（円）</label><input id="allowance" type="number" inputmode="numeric"></div>
+        <div><label for="sched">1日の所定（時間）</label><input id="sched" type="number" step="0.25" inputmode="decimal"></div>
+        <div class="nm"><label for="paid">有給1日（円）</label><input id="paid" type="number" inputmode="numeric"></div>
+        <div class="mo"><label for="msched">月平均の所定（時間）</label><input id="msched" type="number" inputmode="decimal"></div>
+        <div class="mo"><label for="sdays">この月の所定日数</label><input id="sdays" type="number" inputmode="numeric"></div>
+        <div class="mo"><label for="xday">追加勤務1日（円）</label><input id="xday" type="number" inputmode="numeric"></div>
+      </div>
+      <div class="brk" id="brk"></div>
+    </section>
+
+    <section>
+      <h2>打刻の記録</h2>
+      <p class="small" style="margin:0">1行1日：日付,区分（出勤／有給／休）,出勤,退勤,休憩分。出退勤ボットのスプシからそのまま貼れる形。最初はサンプルのデータ</p>
+      <label for="csv">記録</label>
+      <textarea id="csv" spellcheck="false"></textarea>
+      <div class="btns">
+        <button id="copy">給与CSVをコピー</button>
+        <button id="reset" class="ghost">サンプルに戻す</button>
+        <span class="small" id="msg" role="status"></span>
+      </div>
+    </section>
+  </div>
+
+  <section style="margin-top:24px">
+    <h2>日ごとの明細</h2>
+    <div class="scroll">
+      <table class="stack"><thead><tr><th>日付</th><th>区分</th><th>出勤</th><th>退勤</th><th>実働</th><th>時間外</th><th>休日</th><th>深夜</th><th>支給</th><th>注意</th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+  </section>
+</main>
+<script src="minwage.js"></script>
+<script src="kyuyo.js"></script>
+<script>
+{
+  const SAMPLE = {
+    name: 'スタッフA（サンプル）', pref: '愛知', type: 'daily', wage: 10000, allowance: 3000, sched: 8, paid: 10000, msched: 168, sdays: 21, xday: 12000,
+    csv: ['日付,区分,出勤,退勤,休憩分'].concat((() => {
+      const out = [];
+      for (let d = 1; d <= 31; d++) {
+        const ds = '2026-10-' + String(d).padStart(2, '0'), w = new Date(2026, 9, d).getDay();
+        if (d === 13 || d === 27) out.push(ds + ',有給');
+        else if ((w === 3 && d !== 7) || d === 20) out.push(ds + ',休');
+        else if (d === 23) out.push(ds + ',出勤,10:00,20:30,60');
+        else out.push(ds + ',出勤,' + (w === 1 || w === 2 ? '11:00' : '10:00') + ',19:00,60');
+      }
+      return out;
+    })()).join('\n')
+  };
+  const $ = id => document.getElementById(id);
+  const F = ['name', 'pref', 'type', 'wage', 'allowance', 'sched', 'paid', 'msched', 'sdays', 'xday', 'csv'];
+  const KEY = 'kintai-kyuyo-v1';
+  const yen = v => Math.round(v).toLocaleString('ja-JP');
+  const h = m => m ? (m / 60).toFixed(m % 60 ? 2 : 0).replace(/\.?0+$/, '') + 'h' : '';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const KIND = { work: '出勤', paid: '有給', off: '休' };
+  let last = null;
+
+  function load(v) { F.forEach(k => { $(k).value = v[k] ?? ''; }); }
+  function staff() {
+    return { name: $('name').value, pref: $('pref').value, type: $('type').value, wage: +$('wage').value, allowance: +$('allowance').value,
+      schedMin: Math.round(+$('sched').value * 60), paidLeavePay: +$('paid').value,
+      monthlySchedMin: Math.round(+$('msched').value * 60), schedDays: +$('sdays').value, extraDayPay: +$('xday').value };
+  }
+
+  function render() {
+    const s = staff(), t = s.type;
+    $('wageL').textContent = t === 'hourly' ? '時給（円）' : t === 'monthly' ? '月給（円）' : '日給（円）';
+    document.querySelectorAll('.mo').forEach(e => e.hidden = t !== 'monthly');
+    document.querySelectorAll('.nm').forEach(e => e.hidden = t === 'monthly');
+    const r = calcMonth(s, parseKintaiCsv($('csv').value));
+    last = r;
+    const sm = r.summary, p = r.pay;
+    const mw = r.minWage, M = typeof KYUYO_MINWAGE !== 'undefined' ? KYUYO_MINWAGE : null;
+    $('mw').textContent = mw ? `${mw.pref}の最低賃金 ${yen(mw.yen)}円（${mw.from}から）${mw.shortDays ? '　下回る日 ' + mw.shortDays + '日' : '　クリア'}・自動確認 ${mw.checkedAt || ''}` : '最低賃金：勤務地のデータなし';
+    $('mw').style.color = mw && !mw.shortDays && (!M || M.ok) ? '' : 'var(--acc)';
+    $('who').textContent = (s.name || '') + '　総支給';
+    $('total').innerHTML = yen(r.total) + '<span>円</span>';
+    const prem = p.overtime + p.overtime60 + p.holiday + p.night;
+    $('facts').innerHTML = [
+      ['出勤', sm.workDays + '日'], ['有給', sm.paidDays + '日'], ['実働', h(sm.workedMin) || '0h'],
+      ['時間外', h(sm.overtimeMin) || '0h', sm.overtimeMin > 0], ['休日労働', h(sm.holidayMin) || '0h', sm.holidayMin > 0],
+      ['割増の合計', yen(prem) + '円', prem > 0]
+    ].map(([k, v, hot]) => `<div class="${hot ? 'hot' : ''}"><span class="small">${k}</span><b>${esc(v)}</b></div>`).join('');
+
+    const max = Math.max(11 * 60, ...r.days.map(d => d.workedMin));
+    const pct = m => (m / max * 100).toFixed(2) + '%';
+    $('scale').innerHTML = `<div class="lim" style="bottom:${pct(480)}"><i>8h</i></div>` + r.days.map(d => {
+      if (d.kind === 'paid') return `<div class="day" title="${esc(d.date)} 有給"><s class="p" style="height:${pct(s.schedMin || 480)}"></s></div>`;
+      if (d.kind !== 'work') return `<div class="day" title="${esc(d.date)} 休"></div>`;
+      const ot = d.overtimeMin + d.overtime60Min, hol = d.holidayMin, base = d.workedMin - ot - hol;
+      return `<div class="day" title="${esc(d.date)} 実働${h(d.workedMin)}">` +
+        `<s class="b" style="height:${pct(base)}"></s><s class="o" style="height:${pct(ot)}"></s><s class="h" style="height:${pct(hol)}"></s>` +
+        (d.nightMin ? `<i class="n" style="bottom:${pct(d.workedMin)}"></i>` : '') + '</div>';
+    }).join('');
+    $('days').innerHTML = r.days.map(d => { const dt = new Date(d.date + 'T00:00'); return `<span class="${dt.getDay() === 0 ? 'su' : ''}">${dt.getDate()}</span>`; }).join('');
+
+    $('warn').hidden = !r.warnings.length;
+    $('warn').innerHTML = '<b>確認が要ること（' + r.warnings.length + '件）</b><ul>' + r.warnings.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul>';
+
+    $('brk').innerHTML = [
+      [t === 'monthly' ? '月給' : t === 'hourly' ? '時給×時間' : '日給×日数', p.base], ['所定を超えた時間（100%）', p.extraTime], ['有給', p.paidLeave],
+      ['追加勤務', p.extraDays], ['時間外 25%', p.overtime], ['時間外 60h超 50%', p.overtime60], ['法定休日 35%', p.holiday], ['深夜 25%', p.night]
+    ].map(([k, v]) => `<div class="${v ? '' : 'z'}"><span>${k}</span><b>${yen(v)}円</b></div>`).join('') + `<div><span><b>総支給</b></span><b>${yen(r.total)}円</b></div>`;
+
+    $('rows').innerHTML = r.days.map(d => `<tr><td>${esc(d.date)}</td><td>${KIND[d.kind] || ''}</td><td>${esc(d.start)}</td><td>${esc(d.end)}</td>` +
+      `<td>${h(d.workedMin)}</td><td>${h(d.overtimeMin + d.overtime60Min)}</td><td>${h(d.holidayMin)}</td><td>${h(d.nightMin)}</td>` +
+      `<td>${d.pay ? yen(d.pay) : ''}</td><td class="note">${esc(d.notes.join('・'))}</td></tr>`).join('');
+
+    try { const v = {}; F.forEach(k => v[k] = $(k).value); localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {}
+  }
+
+  const prefs = ['愛知', '三重', '岐阜'].concat(Object.keys((typeof KYUYO_MINWAGE !== 'undefined' && KYUYO_MINWAGE.prefs) || {}).filter(p => !['愛知', '三重', '岐阜'].includes(p)));
+  $('pref').innerHTML = prefs.map(p => `<option>${esc(p)}</option>`).join('');
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  load(saved || SAMPLE);
+  F.forEach(k => $(k).addEventListener('input', render));
+  $('reset').addEventListener('click', () => { load(SAMPLE); render(); });
+  $('copy').addEventListener('click', async () => {
+    const text = PAYROLL_CSV_HEADER + '\n' + toPayrollCsvRow(last);
+    try { await navigator.clipboard.writeText(text); $('msg').textContent = 'コピーしました'; }
+    catch (e) { $('msg').textContent = 'コピーできませんでした'; }
+  });
+  render();
+}
+</script>
+</body>
+</html>

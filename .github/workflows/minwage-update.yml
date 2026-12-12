@@ -1,0 +1,30 @@
+name: 毎週の最低賃金チェック
+# 厚生労働省「地域別最低賃金の全国一覧」を読み、kintai/minwage.js（出退勤→給料の計算が使う）を最新にする。
+#  ・最低賃金は毎年8〜9月に決まり、10〜12月に切りかわる。発効日つきで保存するので、週1回の確認で間に合う
+#  ・読み取りに失敗した週は金額を変えず、minwage.js に失敗の印だけ残す（画面に赤く出る）
+on:
+  schedule:
+    - cron: "13 18 * * 0"   # 毎週月曜 日本時間 3:13（世界標準時は −9時間）
+  workflow_dispatch: {}     # 手動でいつでも動かせる
+permissions:
+  contents: write
+concurrency: daily-update   # 毎朝の自動更新と同時に保存しない
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 厚生労働省のページから取得
+        run: python update/minwage.py
+      - name: 変更があれば保存
+        run: |
+          git config user.name "mitsumori-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add kintai/minwage.js
+          git diff --cached --quiet || git commit -m "最低賃金チェック $(TZ=Asia/Tokyo date '+%Y-%m-%d')"
+          git pull --rebase --autostash
+          git push
