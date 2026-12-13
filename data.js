@@ -364,5 +364,5 @@ const ATAMA_CHOICES = [0, 19800, 22000];
 const STORES = ["ドコモショップ平針店", "ドコモショップ刈谷店", "ドコモショップららぽーと名古屋みなとアクルス店", "ドコモショップイオンタウン名西店", "ドコモショップMEGAドン・キホーテUNY小牧店"];
 
 const CONTRACTS = [
-  { id: "kihen", name: "機種変更" }, { id: "mnp", name: "のりかえ（MNP）" }, { id: "shinki", name: "新規" }, { id: "plan", name: "プラン変更のみ" },   // 画面に出る順（2026/12/13 ひかりさん指定）
+  { id: "kihen", name: "機種変更" }, { id: "shinki", name: "新規" }, { id: "mnp", name: "のりかえ（MNP）" }, { id: "plan", name: "プラン変更のみ" },   // 画面に出る順（2026/12/13 ひかりさん指定）
 ];
