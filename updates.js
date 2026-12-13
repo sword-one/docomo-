@@ -1,9 +1,19 @@
 // 毎朝の自動チェック結果（daily_update.py が書き出し）
 const UPDATES = {
- "checked_at": "2026-12-10 17:42",
+ "checked_at": "2026-12-13 09:25",
  "ok": true,
  "message": "",
  "news": [
+  {
+   "date": "2026-12-13",
+   "kind": "price",
+   "text": "機種代金の変更 2件：motorola razr 60d M-51F（のりかえ）66,033円→93,445円／motorola razr 60d M-51F（機種変更）87,945円→93,445円"
+  },
+  {
+   "date": "2026-12-13",
+   "kind": "store",
+   "text": "店頭の割引の変更 6件：motorola razr 60d M-51F（のりかえ）43,912円→なし／motorola razr 60d M-51F（新規）43,912円→なし／motorola razr 60d M-51F（機種変更）22,000円→なし／Galaxy S25 SC-51F（256GB）（のりかえ）23,507円→なし／Galaxy S25 SC-51F（256GB）（新規）23,507円→なし／Galaxy S25 SC-51F（256GB）（機種変更）13,200円→なし"
+  },
   {
    "date": "2026-12-07",
    "kind": "store",
@@ -103,21 +113,6 @@ const UPDATES = {
    "date": "2026-12-01",
    "kind": "docs",
    "text": "必要書類の公式ページが更新されました：のりかえ（MNP）、機種変更（店頭）。見積書の「お手続きに必要なもの」の内容を確認してください"
-  },
-  {
-   "date": "2026-11-28",
-   "kind": "docs",
-   "text": "必要書類の公式ページが更新されました：本人確認書類。見積書の「お手続きに必要なもの」の内容を確認してください"
-  },
-  {
-   "date": "2026-11-26",
-   "kind": "new",
-   "text": "新しい機種：AQUOS sense11 SH-53G"
-  },
-  {
-   "date": "2026-11-26",
-   "kind": "price",
-   "text": "機種代金の変更 2件：iPhone 17 Pro Max (1TB)（店頭のみ）（のりかえ）338,250円→349,250円／Samsung Galaxy S26 SC-51G（256GB）（機種変更）136,290円→152,790円"
   }
  ]
 };

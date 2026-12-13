@@ -942,9 +942,9 @@
 },
 {
 "cat": "iPhone",
-"name": "iPhone 17 Pro Max (512GB)",
+"name": "iPhone 17 Pro Max (512GB)（店頭のみ）",
 "maker": null,
-"online": true,
+"online": false,
 "key": "iphone17promax_512gb",
 "prices": {
 "shinki": {
@@ -3445,47 +3445,30 @@
 }
 },
 "mnp": {
-"ikkatsu": 66033,
+"ikkatsu": 93445,
 "hontai": 109945,
-"discount": 43912,
+"discount": 16500,
 "kaedoki": {
 "program": "いつでもカエドキプログラム",
-"monthly": 1,
+"monthly": 1193,
 "months": 23,
 "zanka": 66000,
-"return23": 33,
+"return23": 27445,
 "return12": null
 }
 },
 "kihen": {
-"ikkatsu": 87945,
+"ikkatsu": 93445,
 "hontai": 109945,
-"discount": 22000,
+"discount": 16500,
 "kaedoki": {
 "program": "いつでもカエドキプログラム",
-"monthly": 1,
+"monthly": 240,
 "months": 23,
 "zanka": 87912,
-"return23": 33,
+"return23": 5533,
 "return12": null
 }
-}
-},
-"store": {
-"mnp": {
-"name": "5G WELCOME割",
-"amt": 43912,
-"cond": ""
-},
-"shinki": {
-"name": "（U22／MAX／ポイ活MAX）5G WELCOME割",
-"amt": 43912,
-"cond": "機種ご利用者が購入時に22歳以下（年齢確認が必要）の方またはドコモ MAXをご契約（予約申込みは除く）の方またはドコモ ポイ活 MAXをご契約（予約申込みは除く）の方が対象です。"
-},
-"kihen": {
-"name": "5G WELCOME割",
-"amt": 22000,
-"cond": ""
 }
 },
 "img": "https://www.docomo.ne.jp/images_osp/common/product_pics/android_smartphone/2025_/M51F/M51F_wk.jpg"
@@ -4079,29 +4062,12 @@
 "hontai": 113300,
 "kaedoki": {
 "program": "いつでもカエドキプログラム",
-"monthly": 1023,
+"monthly": 1999,
 "months": 23,
-"zanka": 89760,
-"return23": 23540,
+"zanka": 67320,
+"return23": 45980,
 "return12": null
 }
-}
-},
-"store": {
-"mnp": {
-"name": "5G WELCOME割",
-"amt": 23507,
-"cond": ""
-},
-"shinki": {
-"name": "（U22／MAX／ポイ活MAX）5G WELCOME割",
-"amt": 23507,
-"cond": "機種ご利用者が購入時に22歳以下（年齢確認が必要）の方またはドコモ MAXをご契約（予約申込みは除く）の方またはドコモ ポイ活 MAXをご契約（予約申込みは除く）の方が対象です。"
-},
-"kihen": {
-"name": "5G WELCOME割",
-"amt": 13200,
-"cond": ""
 }
 },
 "img": "https://www.docomo.ne.jp/images_osp/common/product_pics/android_smartphone/2025_/SC51F/SC51F_wk.jpg"

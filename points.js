@@ -1,6 +1,6 @@
 // dポイントシミュレーションの数字の出どころ：公式ページの毎朝チェック結果（update/points.py が書き出し）
 const POINTS_STATUS = {
- "checked_at": "2026-12-11 14:10",
+ "checked_at": "2026-12-13 09:25",
  "verified": "2026-12-11",
  "changed": [],
  "auto_changed": [],
