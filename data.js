@@ -275,15 +275,19 @@ const INITIAL = [
   { id: "coat", name: "ハルトコーティング", choices: [{ l: "片面", p: 5500 }, { l: "両面", p: 6600 }], when: "today" },
 ];
 
-// 充電器（店頭の価格・税込）。ボタンで選べる。fav＝よく使うもの（先頭に大きく出す）。img＝商品画像のURL（空なら絵を出す。画像は入力画面だけで、印刷には出さない）
-// 価格の出典：ドコモショップ刈谷店 内川副店長の価格表（2026/8/21改定後・税抜、2026/11/21受領）×1.1（1円未満切り捨て）
+// 充電器（税込）。ボタンで選べる。fav＝よく使うもの（先頭に大きく出す）。img＝商品画像のURL（空なら絵を出す。画像は入力画面だけで、印刷には出さない）
+// 店頭の値段 ＝ 元値（base：ドコモオンラインショップの価格）＋ 上乗せ（CHARGER_ADD：代理店ごとに違う。機種代金の頭金と同じ考え方）
+//  ・元値：04M・09M は 2026/12/13 に値上げを反映（04M 2,420→2,640、09M 3,740→3,960。ひかりさんの確認）。ほかの3つは、刈谷店の価格表（2026/8/21改定後・11/21受領）から上乗せを引いた額
+//  ・上乗せ 1,100円：刈谷店の価格表とオンライン価格の差（5商品とも同じ）から出した額。代理店が変えたら、ここだけ直す
+const CHARGER_ADD = 1100;
 const CHARGERS = [
-  { id: "ac09", code: "AFU39050", name: "ACアダプタ 09M", price: 4840, fav: true, img: "" },                         // 税抜4,400
-  { id: "apple20", code: "APL39213", name: "Apple 20W USB-C電源アダプタ", price: 3880, fav: true, kind: "apple", img: "" },   // 税抜3,528
-  { id: "ac2p01", code: "AFU39018", name: "2ポートACアダプタ 01M（ケーブル同梱）", price: 4796, kind: "two", img: "" },      // 税抜4,360
-  { id: "pac02", code: "AMD39014", name: "ポータブルACアダプタ 02", price: 3080, img: "" },                          // 税抜2,800
-  { id: "pac04", code: "AMT39012／AMT39009", name: "ポータブルACアダプタ 04M（ブラック／ホワイト）", price: 3520, img: "" },   // 税抜3,200
+  { id: "ac09", code: "AFU39050", name: "ACアダプタ 09M", base: 3960, fav: true, img: "" },
+  { id: "apple20", code: "APL39213", name: "Apple 20W USB-C電源アダプタ", base: 2780, fav: true, kind: "apple", img: "" },
+  { id: "ac2p01", code: "AFU39018", name: "2ポートACアダプタ 01M（ケーブル同梱）", base: 3696, kind: "two", img: "" },
+  { id: "pac02", code: "AMD39014", name: "ポータブルACアダプタ 02", base: 1980, img: "" },
+  { id: "pac04", code: "AMT39012／AMT39009", name: "ポータブルACアダプタ 04M（ブラック／ホワイト）", base: 2640, img: "" },
 ];
+CHARGERS.forEach(c => { c.price = c.base + CHARGER_ADD; });
 
 // ahamo をドコモショップで申し込む・変更する時の有料サポート。ahamo 自体の契約事務手数料は無料（ahamoはオンライン受付のプラン）。
 // 出典：docomo.ne.jp/charge/ahamo_notice/（「ahamo WEBお申込み／お手続きサポート」は手続きの補助）、faq.ahamo.com。金額3,300円は2026/11/22時点（公式FAQを引用した記事で確認。店頭で要確認）
