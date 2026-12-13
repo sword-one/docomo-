@@ -715,9 +715,11 @@ function render() {
     ${(() => {
       const grp = (list) => OPTION_GROUPS.map(g => { const os = list.filter(o => o.group === g); return os.length ? `<div class="og">${g}</div>` + os.map(o => optRow(l, o, p)).join("") : ""; }).join("");
       const ok = OPTIONS.filter(o => optOK(o, p, l));
-      const main = ok.filter(o => MAIN_OPTIONS.includes(o.id)), other = ok.filter(o => !MAIN_OPTIONS.includes(o.id));
+      // 選べる特典があるプラン（ドコモ MAX・ポイ活 MAX）では、対象の4つを「その他」に入れず、いちばん上に出す
+      const toku = p.tokuten ? ok.filter(o => o.tokuten) : [], isToku = o => toku.includes(o);
+      const main = ok.filter(o => MAIN_OPTIONS.includes(o.id) && !isToku(o)), other = ok.filter(o => !MAIN_OPTIONS.includes(o.id) && !isToku(o));
       const nSel = other.filter(o => l.opts[o.id]).length;
-      return grp(main) + (other.length ? `<details class="others" ${othersOpen || nSel ? "open" : ""} ontoggle="othersOpen=this.open">
+      return (toku.length ? `<div class="og">選べる特典（月額の高い方から${p.tokuten}つまで0円）</div>` + toku.map(o => optRow(l, o, p)).join("") : "") + grp(main) + (other.length ? `<details class="others" ${othersOpen || nSel ? "open" : ""} ontoggle="othersOpen=this.open">
         <summary>その他のオプション（${other.length}種類）${nSel ? `<span class="badge" style="background:var(--navy)">${nSel}件 選択中</span>` : ""}</summary>${grp(other)}</details>` : "");
     })()}
     <div class="og">手入力（一覧にないもの）</div>
