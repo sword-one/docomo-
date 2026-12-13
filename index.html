@@ -63,6 +63,8 @@ details.others > summary::before { content:"＋ "; } details.others[open] > summ
 /* 割引の欄 */
 .drow { display:grid; grid-template-columns:150px 1fr 110px; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid #eef1f6; }
 .drow .dt { font-weight:700; font-size:14px; }
+.drow .dmk { min-height:26px; margin-bottom:4px; display:flex; align-items:center; } .drow .dmk img { max-height:24px; max-width:118px; object-fit:contain; }
+.drow .dem { width:28px; height:28px; border-radius:50%; background:#e1e9f6; display:inline-flex; align-items:center; justify-content:center; font-size:17px; line-height:1; }
 .drow .ds { font-size:12px; color:#666; margin-top:4px; line-height:1.4; }
 .drow .da { text-align:right; } .drow .da small { display:block; font-size:11px; color:#666; }
 .dv { font-size:16px; color:var(--red); } .dv.off { color:#aaa; font-weight:400; font-size:14px; }
@@ -797,7 +799,14 @@ function seg(key, cur, items, dis) {   // 横並びの切り替えボタン
 }
 function discRows(l, p, r) {
   const amt = re => { const d = r.disc.find(x => re.test(x[0])) || r.late.find(x => re.test(x[0])); return d ? `<b class="dv">▲${yen(d[1])}</b>${r.late.includes(d) ? `<small>${d[2] + 1}か月目から</small>` : ""}` : `<span class="dv off">—</span>`; };
-  const row = (title, ctrl, right, sub) => `<div class="drow"><div class="dt">${title}</div><div class="dc">${ctrl}${sub ? `<div class="ds">${sub}</div>` : ""}</div><div class="da">${right}</div></div>`;
+  // ドコモ光のロゴは「1ギガ」の部分を切って「ドコモ光」だけ見せる
+  // 行ごとのマーク：公式のロゴがあるものはドコモ公式サイトの画像を表示（保存はしない）。読めない時・ロゴが無いものは絵文字
+  const DMARK = [[/dカード/, "💳", "https://d1mts1n1u0bek1.cloudfront.net/st/common/images/dCARD_gold_VISA.jpg", "max-height:38px;border-radius:3px"], [/ポイ活/, "🪙", "https://dcard.docomo.ne.jp/st/common/images/logo-dpoint.svg"],
+    [/ドコモ光/, "🌐", "https://www.docomo.ne.jp/flcache_data/internet/hikari/logo_hikari_1g.svg", "height:24px;width:84px;max-width:none;object-fit:cover;object-position:left"], [/でんき/, "⚡", "https://cache2.denki.cilite.docomo.ne.jp/assets_brand/img/common/logo_header.svg"],
+    [/年齢|60歳/, "🎂"], [/ハーティ/, "💗"], [/子育て/, "🧸"], [/親子/, "👪"], [/みんなドコモ/, "👨‍👩‍👧"], [/利用期間/, "📅"]];
+  const mark = title => { const m = DMARK.find(x => x[0].test(title)); if (!m) return ""; const em = `<span class="dem">${m[1]}</span>`;
+    return `<div class="dmk">${m[2] ? `<img src="${m[2]}" alt="" style="${m[3] || ""}" onerror="this.outerHTML='${em.replace(/"/g, "&quot;")}'">` : em}</div>`; };
+  const row = (title, ctrl, right, sub) => `<div class="drow"><div class="dt">${mark(title)}${title}</div><div class="dc">${ctrl}${sub ? `<div class="ds">${sub}</div>` : ""}</div><div class="da">${right}</div></div>`;
   const hearty = heartyOn(l, p), ng = "ハーティ割引と一緒には使えません";
   const out = [];
   // 1. 年齢
