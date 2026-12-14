@@ -1,9 +1,14 @@
 // 毎朝の自動チェック結果（daily_update.py が書き出し）
 const UPDATES = {
- "checked_at": "2026-12-13 09:25",
+ "checked_at": "2026-12-15 07:18",
  "ok": true,
  "message": "",
  "news": [
+  {
+   "date": "2026-12-15",
+   "kind": "point",
+   "text": "dポイントの公式ページが更新されました：ドコモ ポイ活 MAX の提供条件書（PDF）、ドコモ ポイ活 20 の提供条件書（PDF）。ご提案「dポイント」の数字を確認してください"
+  },
   {
    "date": "2026-12-13",
    "kind": "price",

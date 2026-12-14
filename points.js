@@ -1,9 +1,14 @@
 // dポイントシミュレーションの数字の出どころ：公式ページの毎朝チェック結果（update/points.py が書き出し）
 const POINTS_STATUS = {
- "checked_at": "2026-12-13 09:25",
+ "checked_at": "2026-12-15 07:18",
  "verified": "2026-12-11",
- "changed": [],
- "auto_changed": [],
+ "changed": [
+  "ドコモ ポイ活 MAX の提供条件書（PDF）",
+  "ドコモ ポイ活 20 の提供条件書（PDF）"
+ ],
+ "auto_changed": [
+  "爆アゲ セレクション"
+ ],
  "failed": [],
  "live_failed": [],
  "pages": [
@@ -26,14 +31,14 @@ const POINTS_STATUS = {
    "name": "ドコモ ポイ活 MAX の提供条件書（PDF）",
    "url": "https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/docomo_poikatsu_max.pdf",
    "ok": true,
-   "same": true
+   "same": false
   },
   {
    "key": "poi20pdf",
    "name": "ドコモ ポイ活 20 の提供条件書（PDF）",
    "url": "https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/docomo_poikatsu_20.pdf",
    "ok": true,
-   "same": true
+   "same": false
   },
   {
    "key": "ahamopoi",
@@ -103,7 +108,7 @@ const POINTS_STATUS = {
    "name": "爆アゲ セレクション",
    "url": "https://ssw.web.docomo.ne.jp/bakuage/",
    "ok": true,
-   "same": true
+   "same": false
   },
   {
    "key": "tsumi",
