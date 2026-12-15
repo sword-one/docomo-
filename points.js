@@ -1,10 +1,12 @@
 // dポイントシミュレーションの数字の出どころ：公式ページの毎朝チェック結果（update/points.py が書き出し）
 const POINTS_STATUS = {
- "checked_at": "2026-12-15 07:18",
+ "checked_at": "2026-12-16 01:12",
  "verified": "2026-12-11",
  "changed": [
+  "ドコモ ポイ活 20",
   "ドコモ ポイ活 MAX の提供条件書（PDF）",
-  "ドコモ ポイ活 20 の提供条件書（PDF）"
+  "ドコモ ポイ活 20 の提供条件書（PDF）",
+  "dカード積立"
  ],
  "auto_changed": [
   "爆アゲ セレクション"
@@ -24,7 +26,7 @@ const POINTS_STATUS = {
    "name": "ドコモ ポイ活 20",
    "url": "https://www.docomo.ne.jp/charge/docomo_poikatsu_20/",
    "ok": true,
-   "same": true
+   "same": false
   },
   {
    "key": "poimaxpdf",
@@ -115,7 +117,7 @@ const POINTS_STATUS = {
    "name": "dカード積立",
    "url": "https://monex.docomo.ne.jp/service/nisa/dcard/index.html",
    "ok": true,
-   "same": true
+   "same": false
   }
  ],
  "live": {
