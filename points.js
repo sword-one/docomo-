@@ -1,25 +1,30 @@
 // dポイントシミュレーションの数字の出どころ：公式ページの毎朝チェック結果（update/points.py が書き出し）
 const POINTS_STATUS = {
- "checked_at": "2026-12-16 01:12",
+ "checked_at": "2026-12-17 03:51",
  "verified": "2026-12-11",
  "changed": [
+  "ドコモ ポイ活 MAX",
   "ドコモ ポイ活 20",
   "ドコモ ポイ活 MAX の提供条件書（PDF）",
   "ドコモ ポイ活 20 の提供条件書（PDF）",
-  "dカード積立"
+  "dカード積立",
+  "dカードの料金ポイント"
  ],
  "auto_changed": [
+  "ドコモの銀行 引落特典",
   "爆アゲ セレクション"
  ],
  "failed": [],
- "live_failed": [],
+ "live_failed": [
+  "dカードの料金ポイント"
+ ],
  "pages": [
   {
    "key": "poimax",
    "name": "ドコモ ポイ活 MAX",
    "url": "https://www.docomo.ne.jp/charge/docomo_poikatsu_max/",
    "ok": true,
-   "same": true
+   "same": false
   },
   {
    "key": "poi20",
@@ -68,14 +73,14 @@ const POINTS_STATUS = {
    "name": "dカードの料金ポイント",
    "url": "https://dcard.docomo.ne.jp/st/dpoint_present/index.html",
    "ok": true,
-   "same": true
+   "same": false
   },
   {
    "key": "bank",
    "name": "ドコモの銀行 引落特典",
    "url": "https://dcard.docomo.ne.jp/st/dneobank_monex_benefits/index.html",
    "ok": true,
-   "same": true
+   "same": false
   },
   {
    "key": "hikari",
@@ -185,27 +190,6 @@ const POINTS_STATUS = {
      ]
     ]
    }
-  },
-  "bill": {
-   "rate": {
-    "gold": 10,
-    "goldu": 5,
-    "general": 1
-   },
-   "plat": [
-    [
-     200000,
-     20
-    ],
-    [
-     100000,
-     15
-    ],
-    [
-     0,
-     10
-    ]
-   ]
   },
   "denki": {
    "green": {
