@@ -392,7 +392,7 @@ function renderNews() {
 
 function newLine(n) {
   return { label: "回線" + n, contract: "kihen", plan: "max", tier: 2, voice: "none", age: "none", hearty: false, kosodate: false, curCat: "", curModel: "",
-    family: true, dcard: "none", hikari: false, denki: false, choki: "none", oyako: false,
+    family: true, dcard: "none", hikari: false, denki: false, choki: "none", oyako: false, norikae: false,
     opts: {}, optAmt: {}, freeOpts: [{ name: "", price: 0 }],
     device: { use: true, cat: "", model: "", pay: "kaedoki", storeOn: false, manualPrice: null, atama: null, shitadori: 0, point: 0 },
     init: { jimu: true }, initAmt: {}, initWhen: {}, freeInit: [{ name: "", price: 0 }] };
@@ -406,6 +406,12 @@ const dcardOf = (p, l) => tierOff(p, l) ? null : p.dcard;
 const oid = p => p.optLike || p.id;                                              // オプションの出し方を合わせるプラン
 function familyCount() { return S.lines.filter(l => { const p = plan(l); return p && p.count && l.family && !tierOff(p, l); }).length + Number(S.extra || 0); }
 
+// ahamo→MAXのりかえ割：対象プランで、お手続きが「機種変更」か「プラン変更のみ」の時だけ選べる
+function norikaeOf(l, p) {
+  const can = !!p.norikae && (l.contract === "plan" || l.contract === "kihen");
+  return { can, ok: can && !!l.norikae, amt: can ? p.norikae[Math.min(l.tier, p.norikae.length - 1)] : 0 };
+}
+
 // ---------- 計算 ----------
 function calc(l) {
   const p = plan(l), t = p.tiers[Math.min(l.tier, p.tiers.length - 1)];
@@ -415,7 +421,11 @@ function calc(l) {
   if (hearty) r.disc.push(["ハーティ割引", HEARTY.plans[p.id]]);
   if (p.autoDisc && !hearty) p.autoDisc.forEach(x => r.disc.push([x[0], x[1]]));   // 自動で付く割引（はじめてスマホISP割。ハーティ割引とは併用不可）
   const ag = AGE_DISCOUNTS[l.age];
-  if (ag && ag.plans[p.id]) { const a = ag.plans[p.id]; r.disc.push([ag.name + "（最大" + ag.months + "か月）", a[Math.min(l.tier, a.length - 1)], ag.months]); }
+  // ahamo→MAXのりかえ割：年齢の割引と両方の条件を満たす時は、いちばん上の段階（3GB超）だけのりかえ割、それ以下は年齢の割引（提供条件書）
+  const nk = norikaeOf(l, p), nkTop = l.tier >= p.tiers.length - 1, agHas = !!(ag && ag.plans[p.id]);
+  const nkWin = nk.ok && agHas && nkTop, nkLose = nk.ok && agHas && !nkTop;
+  if (nk.ok && !nkLose && nk.amt) r.disc.push(["ahamo→MAXのりかえ割（最大12か月）", nk.amt, 12]);
+  if (agHas && !nkWin) { const a = ag.plans[p.id]; r.disc.push([ag.name + "（最大" + ag.months + "か月）", a[Math.min(l.tier, a.length - 1)], ag.months]); }
   const kosodate = kosodateOn(l, p);
   if (kosodate && KOSODATE.plans[p.id]) r.disc.push(["子育てサポート割引", KOSODATE.plans[p.id]]);
   if (!hearty && !kosodate && p.family && l.family && fc >= 2) r.disc.push(["みんなドコモ割（" + (p.family[0] === p.family[1] ? "2回線以上" : fc >= 3 ? "3回線以上" : "2回線") + "）", fc >= 3 ? p.family[1] : p.family[0]]);
@@ -423,7 +433,7 @@ function calc(l) {
   if (cardOff(l.dcard)) r.disc.push(["dカードお支払割（" + DCARD[l.dcard].short + "）", cardOff(l.dcard)]);
   if (hikariOf(p, l) && l.hikari) r.disc.push(["ドコモ光／home 5G セット割", hikariOf(p, l)]);
   // 年齢の割引（U22/U29/60歳以上割）の期間中は、でんきセット割・長期利用割は適用されず、期間後に再開（提供条件書）
-  const agOn = ag && ag.plans[p.id] ? ag.months : 0;
+  const agOn = nkWin ? 12 : agHas ? ag.months : 0;   // のりかえ割が年齢の割引に代わって付く時も、その12か月は付かない
   r.late = [];
   const addDL = (name, amt) => agOn ? r.late.push([name, amt, agOn]) : r.disc.push([name, amt]);
   if (p.denki && l.denki) addDL("ドコモでんき セット割", p.denki);
@@ -803,7 +813,7 @@ function discRows(l, p, r) {
   // 行ごとのマーク：公式のロゴがあるものはドコモ公式サイトの画像を表示（保存はしない）。読めない時・ロゴが無いものは絵文字
   const DMARK = [[/dカード/, "💳", "https://d1mts1n1u0bek1.cloudfront.net/st/common/images/dCARD_gold_VISA.jpg", "max-height:38px;border-radius:3px"], [/ポイ活/, "🪙", "https://dcard.docomo.ne.jp/st/common/images/logo-dpoint.svg"],
     [/ドコモ光/, "🌐", "https://www.docomo.ne.jp/flcache_data/internet/hikari/logo_hikari_1g.svg", "height:24px;width:84px;max-width:none;object-fit:cover;object-position:left"], [/でんき/, "⚡", "https://cache2.denki.cilite.docomo.ne.jp/assets_brand/img/common/logo_header.svg"],
-    [/年齢|60歳/, "🎂"], [/ハーティ/, "💗"], [/子育て/, "🧸"], [/親子/, "👪"], [/みんなドコモ/, "👨‍👩‍👧"], [/利用期間/, "📅"]];
+    [/ahamo/, "🔁", "https://www.docomo.ne.jp/flcache_data/charge/index/logo_ahamo.png"], [/年齢|60歳/, "🎂"], [/ハーティ/, "💗"], [/子育て/, "🧸"], [/親子/, "👪"], [/みんなドコモ/, "👨‍👩‍👧"], [/利用期間/, "📅"]];
   const mark = title => { const m = DMARK.find(x => x[0].test(title)); if (!m) return ""; const em = `<span class="dem">${m[1]}</span>`;
     return `<div class="dmk">${m[2] ? `<img src="${m[2]}" alt="" style="${m[3] || ""}" onerror="this.outerHTML='${em.replace(/"/g, "&quot;")}'">` : em}</div>`; };
   const row = (title, ctrl, right, sub) => `<div class="drow"><div class="dt">${mark(title)}${title}</div><div class="dc">${ctrl}${sub ? `<div class="ds">${sub}</div>` : ""}</div><div class="da">${right}</div></div>`;
@@ -828,6 +838,16 @@ function discRows(l, p, r) {
   if (l.hearty && HEARTY.check[p.id]) hSub = `<span class="warn">${HEARTY.check[p.id]}（見積には入れていません）</span>`;
   else if (hearty) hSub = "みんなドコモ割・dカードお支払割・オプションパックは外れます。留守電・キャッチ等は60%引き、事務手数料・初期設定サポートは無料" + (HEARTY.planNote[p.id] ? "。" + HEARTY.planNote[p.id] : "");
   if (HEARTY.plans[p.id] != null || HEARTY.check[p.id]) out.push(row("ハーティ割引", seg("hearty", l.hearty, [[false, "なし"], [true, "あり"]]), hRight, hSub));
+  // 1-2. ahamo→MAXのりかえ割（ahamoからのプラン変更）
+  const nk = norikaeOf(l, p);
+  if (nk.can) {
+    const top = l.tier >= p.tiers.length - 1;
+    let nSub = "ahamo→MAXのりかえ割（最大12か月）。<b>ahamoを1年（365日）以上ご契約の方</b>が対象（個人名義・1回線につき1回）。" + (p.norikae.length > 1 ? `割引額：${p.tiers.map((t, i) => t.label + " " + (p.norikae[i] ? "▲" + yen(p.norikae[i]) : "なし")).join("／")}` : `割引額 ▲${yen(p.norikae[0])}`);
+    if (nk.ok && agA) nSub += top ? `<br><b>※${ag.name}とは両方付きません。${p.tiers[l.tier].label}はのりかえ割が付き、その12か月はでんきセット割・長期利用割は付きません</b>` : `<br><b>※${ag.name}とは両方付きません。${p.tiers[l.tier].label}は${ag.name}が付きます（のりかえ割は3GB超の時だけ）</b>`;
+    if (nk.ok && agA && l.age === "s60") nSub += "（60歳以上割との関係は公式に記載がないため、U22割・U29割と同じ扱いで計算しています。要確認）";
+    if (nk.ok && hearty) nSub += "<br>※ハーティ割引と両方の時は、spモード分の割引が重ならないため、割引の合計がこの表示より少なくなる場合があります（要確認）";
+    out.push(row("ahamoからの変更", seg("norikae", !!l.norikae, [[false, "なし"], [true, "あり"]]), nk.ok ? amt(/のりかえ割/) : `<span class="dv off">—</span>`, nSub));
+  }
   // 2-2. 子育てサポート割引（ひとり親）
   if (KOSODATE.plans[p.id] != null) {
     const kOn = kosodateOn(l, p);

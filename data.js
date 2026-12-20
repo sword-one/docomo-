@@ -4,14 +4,17 @@
 const DATA_AS_OF = "2026年12月1日改定後の料金（2026年12月5日確認）";
 
 // count: みんなドコモ割の回線数に数える（音声プラン。キッズケータイ・データプランは数えない）
+// norikae: ahamo→MAXのりかえ割（データ量の段階ごとの割引額・税込。最大12か月）。ahamoを1年（365日）以上契約の人が、ドコモ MAX／ポイ活 MAX にプラン変更した時（機種変更と同時も対象）。
+//   出典：提供条件書 ahamo_max_norikae_wari.pdf（2026/3/17版）・ahamo.com/special/lp/max_cp2_2604/（2026/12/20確認。受付 2026/3/17〜終了日未定）
+//   U22割・U29割と両方の条件を満たす時は、3GB超（ボーナス込み30GB超）はのりかえ割、それ以下は年齢の割引。のりかえ割になる時は、でんきセット割・長期利用割は付かない
 // family: みんなドコモ割 {2回線, 3回線以上} / dcard: dカードお支払割 {gold, general} / hikari: 光・home5Gセット割 / denki: でんきセット割 / choki: 長期利用割の対象
 const PLANS = [
   { id: "max", logo: "https://www.docomo.ne.jp/flcache_data/charge/index/logo_docomo_max.png", color: "#cc0033", count: true, name: "ドコモ MAX", group: "MAX",
     tiers: [{ label: "〜1GB", price: 5698 }, { label: "1GB超〜3GB", price: 6798 }, { label: "3GB超〜無制限", price: 8448 }],
-    family: [550, 1210], dcard: [550, 220], hikari: 1210, denki: 110, choki: true, voice: "std", tokuten: 2 },
+    family: [550, 1210], dcard: [550, 220], hikari: 1210, denki: 110, choki: true, voice: "std", tokuten: 2, norikae: [0, 1100, 2750] },
   { id: "poimax", logo: "https://www.docomo.ne.jp/flcache_data/charge/index/logo_docomo_poikatsu_max.png", color: "#bc9500", count: true, name: "ドコモ ポイ活 MAX", group: "ポイ活",
     tiers: [{ label: "無制限", price: 11748 }], note: "ポイント還元 上限5,000pt",
-    family: [550, 1210], dcard: [550, 220], hikari: 1210, denki: 110, choki: true, voice: "std", tokuten: 2 },
+    family: [550, 1210], dcard: [550, 220], hikari: 1210, denki: 110, choki: true, voice: "std", tokuten: 2, norikae: [2200] },
   { id: "poi20", logo: "https://www.docomo.ne.jp/flcache_data/charge/index/logo_docomo_poikatsu_20.png", color: "#bc9500", count: true, name: "ドコモ ポイ活 20", group: "ポイ活",
     tiers: [{ label: "〜20GB", price: 7898 }, { label: "20GB超〜無制限", price: 9570 }], note: "ポイント還元 上限2,500pt",
     family: [550, 1210], dcard: [550, 220], hikari: 1210, denki: 110, choki: false, voice: "std" },
