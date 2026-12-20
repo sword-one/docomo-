@@ -844,7 +844,6 @@ function discRows(l, p, r) {
     const top = l.tier >= p.tiers.length - 1;
     let nSub = "ahamo→MAXのりかえ割（最大12か月）。<b>ahamoを1年（365日）以上ご契約の方</b>が対象（個人名義・1回線につき1回）。" + (p.norikae.length > 1 ? `割引額：${p.tiers.map((t, i) => t.label + " " + (p.norikae[i] ? "▲" + yen(p.norikae[i]) : "なし")).join("／")}` : `割引額 ▲${yen(p.norikae[0])}`);
     if (nk.ok && agA) nSub += top ? `<br><b>※${ag.name}とは両方付きません。${p.tiers[l.tier].label}はのりかえ割が付き、その12か月はでんきセット割・長期利用割は付きません</b>` : `<br><b>※${ag.name}とは両方付きません。${p.tiers[l.tier].label}は${ag.name}が付きます（のりかえ割は3GB超の時だけ）</b>`;
-    if (nk.ok && agA && l.age === "s60") nSub += "（60歳以上割との関係は公式に記載がないため、U22割・U29割と同じ扱いで計算しています。要確認）";
     if (nk.ok && hearty) nSub += "<br>※ハーティ割引と両方の時は、spモード分の割引が重ならないため、割引の合計がこの表示より少なくなる場合があります（要確認）";
     out.push(row("ahamoからの変更", seg("norikae", !!l.norikae, [[false, "なし"], [true, "あり"]]), nk.ok ? amt(/のりかえ割/) : `<span class="dv off">—</span>`, nSub));
   }

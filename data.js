@@ -6,7 +6,8 @@ const DATA_AS_OF = "2026年12月1日改定後の料金（2026年12月5日確認�
 // count: みんなドコモ割の回線数に数える（音声プラン。キッズケータイ・データプランは数えない）
 // norikae: ahamo→MAXのりかえ割（データ量の段階ごとの割引額・税込。最大12か月）。ahamoを1年（365日）以上契約の人が、ドコモ MAX／ポイ活 MAX にプラン変更した時（機種変更と同時も対象）。
 //   出典：提供条件書 ahamo_max_norikae_wari.pdf（2026/3/17版）・ahamo.com/special/lp/max_cp2_2604/（2026/12/20確認。受付 2026/3/17〜終了日未定）
-//   U22割・U29割と両方の条件を満たす時は、3GB超（ボーナス込み30GB超）はのりかえ割、それ以下は年齢の割引。のりかえ割になる時は、でんきセット割・長期利用割は付かない
+//   60歳以上割も同じ決まり（提供条件書 max_o60_wari.pdf の重要事項で確認 2026/12/20）
+//   U22割・U29割・60歳以上割と両方の条件を満たす時は、3GB超（ボーナス込み30GB超）はのりかえ割、それ以下は年齢の割引。のりかえ割になる時は、でんきセット割・長期利用割は付かない
 // family: みんなドコモ割 {2回線, 3回線以上} / dcard: dカードお支払割 {gold, general} / hikari: 光・home5Gセット割 / denki: でんきセット割 / choki: 長期利用割の対象
 const PLANS = [
   { id: "max", logo: "https://www.docomo.ne.jp/flcache_data/charge/index/logo_docomo_max.png", color: "#cc0033", count: true, name: "ドコモ MAX", group: "MAX",
