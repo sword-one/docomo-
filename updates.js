@@ -1,6 +1,6 @@
 // 毎朝の自動チェック結果（daily_update.py が書き出し）
 const UPDATES = {
- "checked_at": "2026-12-21 02:11",
+ "checked_at": "2026-12-22 01:03",
  "ok": true,
  "message": "",
  "news": [
@@ -28,11 +28,6 @@ const UPDATES = {
    "date": "2026-12-13",
    "kind": "store",
    "text": "店頭の割引の変更 6件：motorola razr 60d M-51F（のりかえ）43,912円→なし／motorola razr 60d M-51F（新規）43,912円→なし／motorola razr 60d M-51F（機種変更）22,000円→なし／Galaxy S25 SC-51F（256GB）（のりかえ）23,507円→なし／Galaxy S25 SC-51F（256GB）（新規）23,507円→なし／Galaxy S25 SC-51F（256GB）（機種変更）13,200円→なし"
-  },
-  {
-   "date": "2026-12-07",
-   "kind": "store",
-   "text": "店頭の割引の変更 12件：iPad mini（A20 Pro）(128GB)（新規）なし→33,000円／iPad mini（A20 Pro）(128GB)（機種変更）なし→33,000円／iPad mini（A20 Pro）(256GB)（新規）なし→33,000円／iPad mini（A20 Pro）(256GB)（機種変更）なし→33,000円／iPad mini（A20 Pro）(512GB)（新規）なし→33,000円／iPad mini（A20 Pro）(512GB)（機種変更）なし→33,000円／iPad（A16）(128GB)（新規）なし→33,000円／iPad（A16）(128GB)（機種変更）なし→33,000円／iPad（A16）(256GB)（新規）なし→33,000円／iPad（A16）(256GB)（機種変更）なし→33,000円／iPad（A16）(512GB)（新規）なし→33,000円／iPad（A16）(512GB)（機種変更）なし→33,000円"
   }
  ]
 };
