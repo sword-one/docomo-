@@ -1334,10 +1334,10 @@
 "hontai": 199793,
 "kaedoki": {
 "program": "いつでもカエドキプログラム",
-"monthly": 4864,
+"monthly": 4554,
 "months": 23,
-"zanka": 87912,
-"return23": 111881,
+"zanka": 95040,
+"return23": 104753,
 "return12": null
 }
 }
@@ -1352,6 +1352,11 @@
 "name": "（U15）5G WELCOME割",
 "amt": 44000,
 "cond": "機種ご利用者が購入時に15歳以下（年齢確認が必要）の方が対象です。"
+},
+"kihen": {
+"name": "（機種30か月＆ポイ活MAX）5G WELCOME割",
+"amt": 13200,
+"cond": "ドコモに登録されている最新購入機種のご利用期間が30か月以上でドコモ ポイ活 MAXをご契約（翌月からの予約適用も対象）の方が対象です。"
 }
 },
 "img": "https://www.docomo.ne.jp/flcache_data/iphone/images/top/img_iphone_17.png"
@@ -1763,8 +1768,7 @@
 "hontai": 236940,
 "b36": 6581
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/iphone/images/top/img_iphone_15-pro.png"
+}
 },
 {
 "cat": "iPhone",
@@ -1788,8 +1792,7 @@
 "hontai": 273680,
 "b36": 7602
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/iphone/images/top/img_iphone_15-pro.png"
+}
 },
 {
 "cat": "iPhone",
@@ -1813,8 +1816,7 @@
 "hontai": 305910,
 "b36": 8497
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/iphone/images/top/img_iphone_15-pro.png"
+}
 },
 {
 "cat": "Android",
@@ -3939,8 +3941,7 @@
 "amt": 3300,
 "cond": "対象料金プラン（ドコモ ポイ活 MAX）をご契約（翌月からの予約適用も対象）の方が対象です。"
 }
-},
-"img": "https://www.docomo.ne.jp/images_osp/common/product_pics/android_smartphone/2025_/PIXEL9A/PIXEL9A_wk.jpg"
+}
 },
 {
 "cat": "Android",
@@ -3985,8 +3986,7 @@
 "return12": null
 }
 }
-},
-"img": "https://www.docomo.ne.jp/images_osp/common/product_pics/android_smartphone/2025_/PIXEL9A/PIXEL9A_wk.jpg"
+}
 },
 {
 "cat": "Android",
@@ -5634,8 +5634,7 @@
 "return12": null
 }
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/ipad/images/top/img_ipad_pro_13.png"
+}
 },
 {
 "cat": "iPad",
@@ -5668,8 +5667,7 @@
 "return12": null
 }
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/ipad/images/top/img_ipad_pro_13.png"
+}
 },
 {
 "cat": "iPad",
@@ -5702,8 +5700,7 @@
 "return12": null
 }
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/ipad/images/top/img_ipad_pro_13.png"
+}
 },
 {
 "cat": "iPad",
@@ -5736,8 +5733,7 @@
 "return12": null
 }
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/ipad/images/top/img_ipad_pro_13.png"
+}
 },
 {
 "cat": "iPad",
@@ -5770,8 +5766,7 @@
 "return12": null
 }
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/ipad/images/top/img_ipad_pro_13.png"
+}
 },
 {
 "cat": "iPad",
@@ -5804,8 +5799,7 @@
 "return12": null
 }
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/ipad/images/top/img_ipad_pro_13.png"
+}
 },
 {
 "cat": "iPad",
@@ -5838,8 +5832,7 @@
 "return12": null
 }
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/ipad/images/top/img_ipad_pro_13.png"
+}
 },
 {
 "cat": "iPad",
@@ -5872,8 +5865,7 @@
 "return12": null
 }
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/ipad/images/top/img_ipad_pro_13.png"
+}
 },
 {
 "cat": "iPad",
@@ -5906,8 +5898,7 @@
 "return12": null
 }
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/ipad/images/top/img_ipad_pro_13.png"
+}
 },
 {
 "cat": "iPad",
@@ -5940,8 +5931,7 @@
 "return12": null
 }
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/ipad/images/top/img_ipad_pro_13.png"
+}
 },
 {
 "cat": "iPad",
@@ -5974,8 +5964,7 @@
 "return12": null
 }
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/ipad/images/top/img_ipad_pro_13.png"
+}
 },
 {
 "cat": "iPad",
@@ -6008,8 +5997,7 @@
 "return12": null
 }
 }
-},
-"img": "https://www.docomo.ne.jp/flcache_data/ipad/images/top/img_ipad_pro_13.png"
+}
 },
 {
 "cat": "タブレット等",

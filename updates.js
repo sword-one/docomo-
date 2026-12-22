@@ -1,9 +1,14 @@
 // 毎朝の自動チェック結果（daily_update.py が書き出し）
 const UPDATES = {
- "checked_at": "2026-12-22 01:03",
+ "checked_at": "2026-12-23 03:12",
  "ok": true,
  "message": "",
  "news": [
+  {
+   "date": "2026-12-23",
+   "kind": "store",
+   "text": "店頭の割引の変更 1件：iPhone 17 (256GB)（機種変更）なし→13,200円"
+  },
   {
    "date": "2026-12-17",
    "kind": "point",
