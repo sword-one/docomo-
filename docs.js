@@ -1,8 +1,11 @@
 // お手続きに必要なもの：公式ページの毎朝チェック結果（update/docs.py が書き出し）
 const DOCS_STATUS = {
- "checked_at": "2026-12-24 02:50",
+ "checked_at": "2026-12-25 02:38",
  "verified": "2026-12-05",
- "changed": [],
+ "changed": [
+  "のりかえ（MNP）",
+  "機種変更（店頭）"
+ ],
  "failed": [],
  "pages": [
   {
@@ -17,14 +20,14 @@ const DOCS_STATUS = {
    "name": "のりかえ（MNP）",
    "url": "https://www.docomo.ne.jp/support/mnp_subscribe/",
    "ok": true,
-   "same": true
+   "same": false
   },
   {
    "key": "kihen",
    "name": "機種変更（店頭）",
    "url": "https://www.docomo.ne.jp/support/switch_shop/",
    "ok": true,
-   "same": true
+   "same": false
   },
   {
    "key": "bunkatsu",
