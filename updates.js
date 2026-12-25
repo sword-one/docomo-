@@ -1,9 +1,19 @@
 // 毎朝の自動チェック結果（daily_update.py が書き出し）
 const UPDATES = {
- "checked_at": "2026-12-25 02:38",
+ "checked_at": "2026-12-26 02:22",
  "ok": true,
  "message": "",
  "news": [
+  {
+   "date": "2026-12-26",
+   "kind": "price",
+   "text": "機種代金の変更 1件：Samsung Galaxy S26 SC-51G（256GB）（のりかえ）129,888円→120,153円"
+  },
+  {
+   "date": "2026-12-26",
+   "kind": "store",
+   "text": "店頭の割引の変更 13件：Samsung Galaxy S26 SC-51G（256GB）（のりかえ）34,232円→43,967円／iPad mini（A20 Pro）(128GB)（新規）33,000円→なし／iPad mini（A20 Pro）(128GB)（機種変更）33,000円→なし／iPad mini（A20 Pro）(256GB)（新規）33,000円→なし／iPad mini（A20 Pro）(256GB)（機種変更）33,000円→なし／iPad mini（A20 Pro）(512GB)（新規）33,000円→なし／iPad mini（A20 Pro）(512GB)（機種変更）33,000円→なし／iPad（A16）(128GB)（新規）33,000円→なし／iPad（A16）(128GB)（機種変更）33,000円→なし／iPad（A16）(256GB)（新規）33,000円→なし／iPad（A16）(256GB)（機種変更）33,000円→なし／iPad（A16）(512GB)（新規）33,000円→なし ほか"
+  },
   {
    "date": "2026-12-25",
    "kind": "docs",
