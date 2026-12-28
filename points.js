@@ -1,6 +1,6 @@
 // dポイントシミュレーションの数字の出どころ：公式ページの毎朝チェック結果（update/points.py が書き出し）
 const POINTS_STATUS = {
- "checked_at": "2026-12-28 01:54",
+ "checked_at": "2026-12-29 04:57",
  "verified": "2026-12-11",
  "changed": [
   "ドコモ ポイ活 MAX",
