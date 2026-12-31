@@ -1,9 +1,14 @@
 // 毎朝の自動チェック結果（daily_update.py が書き出し）
 const UPDATES = {
- "checked_at": "2026-12-31 00:30",
+ "checked_at": "2027-01-01 02:49",
  "ok": true,
  "message": "",
  "news": [
+  {
+   "date": "2027-01-01",
+   "kind": "gone",
+   "text": "シミュレーションから消えた機種（販売終了など）：iPhone 15 Pro Max (256GB)（店頭のみ）、iPhone 15 Pro Max (512GB)（店頭のみ）、iPhone 15 Pro Max (1TB)、Google Pixel 9a（128GB）、Google Pixel 9a（256GB）（店頭のみ）、13インチiPad Pro（M4）(256GB)、13インチiPad Pro（M4）(512GB)（店頭のみ）、13インチiPad Pro（M4）(1TB)、13インチiPad Pro（M4）(2TB)、13インチiPad Pro（M4）Nano-textureガラス(1TB)、13インチiPad Pro（M4）Nano-textureガラス(2TB)、11インチiPad Pro（M4）(256GB)（店頭のみ）、11インチiPad Pro（M4）(512GB)、11インチiPad Pro（M4）(1TB)、11インチiPad Pro（M4）(2TB)、11インチiPad Pro（M4）Nano-textureガラス(1TB)、11インチiPad Pro（M4）Nano-textureガラス(2TB)"
+  },
   {
    "date": "2026-12-26",
    "kind": "price",
@@ -23,11 +28,6 @@ const UPDATES = {
    "date": "2026-12-23",
    "kind": "store",
    "text": "店頭の割引の変更 1件：iPhone 17 (256GB)（機種変更）なし→13,200円"
-  },
-  {
-   "date": "2026-12-17",
-   "kind": "point",
-   "text": "dポイントの公式ページが更新されました：ドコモ ポイ活 MAX、dカードの料金ポイント。ご提案「dポイント」の数字を確認してください"
   }
  ]
 };
